@@ -177,7 +177,7 @@ export function Footer() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs text-muted-foreground/70 uppercase tracking-wider">Held At</p>
-                  <p className="text-sm text-white font-semibold">Venue to be announced</p>
+                  <p className="text-sm text-white font-semibold">Glorius Gospel Centre Church, Kitengela</p>
                 </div>
               </li>
             </ul>

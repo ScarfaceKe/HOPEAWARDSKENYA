@@ -347,10 +347,9 @@ export default function Home() {
                 </p>
               )}
 
-              <div className="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-3 text-sm text-muted-foreground">
+              <div className="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-3 text-xs text-muted-foreground">
                 <span className="inline-flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-accent" /> Secure M-Pesa checkout</span>
                 <span className="inline-flex items-center gap-2"><Ticket className="w-4 h-4 text-primary" /> 1 vote · 10 KES</span>
-                <span className="inline-flex items-center gap-2"><MapPin className="w-4 h-4 text-secondary" /> Awards night · Nairobi</span>
               </div>
             </motion.div>
 
@@ -384,9 +383,9 @@ export default function Home() {
                   {phase === "pre" ? "25 October" : "8 December"}
                 </p>
               </div>
-              <div className="absolute -right-1 sm:-right-4 top-6 glass-green rounded-2xl px-4 py-3 shadow-xl shadow-black/40">
+              <div className="absolute right-0 top-11 sm:top-16 sm:right-3 glass-green rounded-2xl px-4 py-3 shadow-xl shadow-black/40">
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">Venue</p>
-                <p className="font-display text-lg text-foreground leading-tight">To be announced</p>
+                <p className="font-display text-base text-foreground leading-tight">Glorius Gospel Centre Church, Kitengela</p>
               </div>
             </motion.div>
           </div>
@@ -434,10 +433,10 @@ export default function Home() {
                   Awards night is coming
                 </h2>
                 <p className="text-muted-foreground text-lg mt-4 max-w-xl mx-auto lg:mx-0">
-                  Winners are crowned live on {AWARDS_DATE} — the venue will be announced here first.
+                  Winners are crowned live on {AWARDS_DATE} at Glorius Gospel Centre Church, Kitengela.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-3 text-foreground/85 font-semibold">
-                  <span className="inline-flex items-center gap-2"><MapPin className="w-5 h-5 text-primary" /> Venue to be announced</span>
+                  <span className="inline-flex items-center gap-2"><MapPin className="w-5 h-5 text-accent" /> Glorius Gospel Centre Church, Kitengela</span>
                   <span className="inline-flex items-center gap-2"><CalendarDays className="w-5 h-5 text-accent" /> Doors 4:00 PM</span>
                 </div>
               </div>

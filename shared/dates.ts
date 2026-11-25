@@ -21,7 +21,7 @@ export const AWARDS_DATE = "12 December 2026";
 
 // The awards-night venue is not fixed yet. Every page interpolates this string,
 // so the announcement changes in one place when it is confirmed.
-export const AWARDS_VENUE = "a venue to be announced";
+export const AWARDS_VENUE = "Glorius Gospel Centre Church, Kitengela";
 
 /** Full display strings */
 export const VOTING_OPEN_TEXT = "25th October 2026 (12:00 AM midnight EAT)";
