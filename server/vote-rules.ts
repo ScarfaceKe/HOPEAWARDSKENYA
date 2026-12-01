@@ -41,8 +41,7 @@ export const OUTSTANDING_PROMPT_MS = 60_000;
 
 /** Orders allowed from one IP inside a window. */
 export const IP_INIT_WINDOW_MS = 10 * 60_000;
-export const MAX_IP_INITS_PER_WINDOW = 40;
-
+export const MAX_IP_INITS_PER_WINDOW = 400;
 /** Distinct paying numbers from one IP per hour — high values look like a SIM bank. */
 export const IP_DISTINCT_PHONE_LIMIT = 40;
 export const IP_FANOUT_WINDOW_MS = 60 * 60_000;
