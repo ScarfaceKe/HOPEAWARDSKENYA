@@ -209,24 +209,41 @@ export class DatabaseStorage implements IStorage {
     if (now > VOTING_END) {
       throw new Error("Voting has closed. No further votes can be recorded.");
     }
-    return await db.transaction(async (tx) => {
-      let vote: VoteResponse;
-      try {
-        const [inserted] = await tx.insert(votes).values(insertVote).returning();
-        vote = inserted;
-      } catch (err: any) {
-        if (err.code === "23505") {
-          const [existing] = await tx.select().from(votes).where(eq(votes.paymentReference, insertVote.paymentReference));
+    try {
+      return await db.transaction(async (tx) => {
+        // A callback, the vote dialog's status poll and the recovery pass can
+        // all arrive for the same order in the same instant. `payment_reference`
+        // is unique, so only one of them inserts and adds to the tally; the rest
+        // take the row that is already there and answer "already recorded".
+        //
+        // `onConflictDoNothing` on purpose: a plain insert that trips the unique
+        // index aborts the whole Postgres transaction, so a follow-up read in
+        // the same transaction would fail and the duplicate would be a 500
+        // instead of a harmless no-op.
+        const [inserted] = await tx
+          .insert(votes)
+          .values(insertVote)
+          .onConflictDoNothing({ target: votes.paymentReference })
+          .returning();
+        if (!inserted) {
+          const [existing] = await tx
+            .select()
+            .from(votes)
+            .where(eq(votes.paymentReference, insertVote.paymentReference));
+          if (!existing) {
+            throw new Error(`Vote ${insertVote.paymentReference} conflicted but could not be read back`);
+          }
           return existing;
         }
-        console.error(`[CREATE-VOTE FAILED] ref=${insertVote.paymentReference}, artist=${insertVote.artistId}, votes=${insertVote.votesAdded}, errorCode=${err.code}, errorMessage=${err.message}`);
-        throw err;
-      }
-      await tx.update(artists)
-        .set({ totalVotes: sql`${artists.totalVotes} + ${insertVote.votesAdded}` })
-        .where(eq(artists.id, insertVote.artistId));
-      return vote;
-    });
+        await tx.update(artists)
+          .set({ totalVotes: sql`${artists.totalVotes} + ${insertVote.votesAdded}` })
+          .where(eq(artists.id, insertVote.artistId));
+        return inserted;
+      });
+    } catch (err: any) {
+      console.error(`[CREATE-VOTE FAILED] ref=${insertVote.paymentReference}, artist=${insertVote.artistId}, votes=${insertVote.votesAdded}, errorCode=${err.code}, errorMessage=${err.message}`);
+      throw err;
+    }
   }
 
   async getVoteByReference(ref: string): Promise<VoteResponse | undefined> {
