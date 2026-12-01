@@ -39,9 +39,20 @@ export const DUPLICATE_ORDER_WINDOW_MS = 25_000;
  */
 export const OUTSTANDING_PROMPT_MS = 60_000;
 
-/** Orders allowed from one IP inside a window. */
+/**
+ * Orders allowed from one network (public IP) inside a window.
+ *
+ * A backstop against a scripted burst — never a per-fan limit, because the
+ * per-number rules above already cap what one person can do. It has to tolerate
+ * a crowd: a venue's Wi-Fi, an office, or a mobile carrier's NAT puts hundreds
+ * of legitimate fans behind one address, and with the site behind Cloudflare
+ * the address the server sees can be an edge IP shared far more widely still.
+ * 400 orders per 10 minutes is still absurd for one connection by hand, while
+ * a hall full of fans voting at the same moment stays well inside it.
+ */
 export const IP_INIT_WINDOW_MS = 10 * 60_000;
 export const MAX_IP_INITS_PER_WINDOW = 400;
+
 /** Distinct paying numbers from one IP per hour — high values look like a SIM bank. */
 export const IP_DISTINCT_PHONE_LIMIT = 40;
 export const IP_FANOUT_WINDOW_MS = 60 * 60_000;
