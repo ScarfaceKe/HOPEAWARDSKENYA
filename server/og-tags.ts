@@ -1,7 +1,7 @@
 import { storage } from "./storage";
 import { CATEGORIES, isSongCategory } from "../shared/schema";
 import { categoryMetaDescription } from "@shared/categoryContent";
-import { VOTING_START, VOTING_END, AWARDS_DATE } from "@shared/dates";
+import { VOTING_START, VOTING_END, AWARDS_DATE, AWARDS_START_TIME } from "@shared/dates";
 
 const SITE_ORIGIN = "https://hopeawards.co.ke";
 
@@ -100,7 +100,7 @@ export async function getOgOverrideForUrl(url: string): Promise<OgOverride | nul
         description = `${intro} Voting is OPEN — 1 Vote = 10 KES via M-Pesa.`.trim();
       } else if (phase === "closed") {
         title = `${cat.name} Nominees | Hope Awards Kenya 2026`;
-        description = `${intro} Voting has closed — winners revealed live on awards night, ${AWARDS_DATE}.`.trim();
+        description = `${intro} Voting has closed — winners revealed live on the awards date, ${AWARDS_DATE} at ${AWARDS_START_TIME}.`.trim();
       } else {
         title = `${cat.name} Nominees | Hope Awards Kenya 2026`;
         description = `${intro} Voting opens 25th October 2026 (12:00 AM EAT) at 1 Vote = 10 KES.`.trim();
@@ -123,7 +123,7 @@ export async function getOgOverrideForUrl(url: string): Promise<OgOverride | nul
       if (phase === "open") {
         return {
           title: "🗳️ Voting is LIVE — Hope Awards Kenya 2026 (3rd Edition)",
-          description: "Voting is NOW OPEN at Hope Awards Kenya 2026! Pick your category, back your favourite artist, DJ or MC. 1 Vote = 10 KES via M-Pesa. Awards night 12 December 2026.",
+          description: "Voting is NOW OPEN at Hope Awards Kenya 2026! Pick your category, back your favourite artist, DJ or MC. 1 Vote = 10 KES via M-Pesa. Awards date 12 December 2026, 2:00 PM.",
           image,
           imageType: imageMimeFromUrl(image),
           imageWidth: 1200,
@@ -134,7 +134,7 @@ export async function getOgOverrideForUrl(url: string): Promise<OgOverride | nul
       }
       return {
         title: "Your Name on the Trophy? Nominate Now - Hope Awards Kenya 2026 (3rd Edition)",
-        description: "The 3rd Edition of Hope Awards Kenya is here. Lights. Cameras. Your name on the list. Put yourself (or a Kenyan creative you believe in) forward across 78 categories. Free to enter. Awards night 12 December 2026.",
+        description: "The 3rd Edition of Hope Awards Kenya is here. Lights. Cameras. Your name on the list. Put yourself (or a Kenyan creative you believe in) forward across 78 categories. Free to enter. Awards date 12 December 2026, 2:00 PM.",
         image,
         imageType: imageMimeFromUrl(image),
         imageWidth: 1200,
@@ -165,7 +165,7 @@ export async function getOgOverrideForUrl(url: string): Promise<OgOverride | nul
         description = `Voting is OPEN! Cast your vote for ${subject} in the ${categoryName} at Hope Awards Kenya 2026. 1 Vote = 10 KES via M-Pesa or card.`;
       } else if (phase === "closed") {
         title = `${r.name} - ${categoryName} | Hope Awards Kenya 2026`;
-        description = `${subject} was nominated for ${categoryName} at Hope Awards Kenya 2026. Voting has closed — winners revealed live on awards night, ${AWARDS_DATE}.`;
+        description = `${subject} was nominated for ${categoryName} at Hope Awards Kenya 2026. Voting has closed — winners revealed live on the awards date, ${AWARDS_DATE} at ${AWARDS_START_TIME}.`;
       } else {
         title = `Vote ${r.name} - ${categoryName} | Hope Awards Kenya 2026`;
         description = `Support ${subject} for ${categoryName} at Hope Awards Kenya 2026 (3rd Edition). Voting opens 25th October 2026 (12:00 AM EAT). 1 Vote = 10 KES.`;
@@ -201,7 +201,7 @@ export async function getOgOverrideForUrl(url: string): Promise<OgOverride | nul
       description = `Voting is OPEN! Cast your vote for ${artist.name} in the ${categoryName} at Hope Awards Kenya 2026. 1 Vote = 10 KES via M-Pesa/card. Tap the link to vote — every vote counts.`;
     } else if (phase === "closed") {
       title = `${artist.name} - ${categoryName} Nominee | Hope Awards Kenya 2026`;
-      description = `${artist.name} was nominated for ${categoryName} at Hope Awards Kenya 2026. Voting has closed — winners revealed live on awards night, ${AWARDS_DATE}.`;
+      description = `${artist.name} was nominated for ${categoryName} at Hope Awards Kenya 2026. Voting has closed — winners revealed live on the awards date, ${AWARDS_DATE} at ${AWARDS_START_TIME}.`;
     } else {
       title = `Vote ${artist.name} - ${categoryName} | Hope Awards Kenya 2026`;
       description = `Support ${artist.name} for ${categoryName} at Hope Awards Kenya 2026. Voting opens 25th October 2026 (12:00 AM EAT). 1 Vote = 10 KES.`;

@@ -5,6 +5,7 @@ import { SiWhatsapp, SiInstagram, SiTiktok, SiFacebook, SiYoutube } from "react-
 import logoImg from "/images/logo.png";
 import { useVotingStatus } from "@/hooks/use-voting-status";
 import { SUPPORT_PHONE_DISPLAY, SUPPORT_WHATSAPP } from "@shared/site";
+import { AWARDS_DATE_TIME, VOTING_CLOSE_KEY_DATE, VOTING_CLOSE_MONTH_DAY, VOTING_OPEN_KEY_DATE } from "@shared/dates";
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -158,7 +159,7 @@ export function Footer() {
                     {votingPre ? "Voting Opens" : "Voting Closes"}
                   </p>
                   <p className="text-sm text-white font-semibold">
-                    {votingPre ? "25th October 2026 · Midnight EAT" : "8th December 2026 · Midnight EAT"}
+                    {votingPre ? VOTING_OPEN_KEY_DATE : VOTING_CLOSE_KEY_DATE}
                   </p>
                 </div>
               </li>
@@ -167,8 +168,8 @@ export function Footer() {
                   <Trophy className="w-4 h-4 text-secondary" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs text-muted-foreground/70 uppercase tracking-wider">Awards Night</p>
-                  <p className="text-sm text-white font-semibold">12 December 2026</p>
+                  <p className="text-xs text-muted-foreground/70 uppercase tracking-wider">Awards Date</p>
+                  <p className="text-sm text-white font-semibold">{AWARDS_DATE_TIME}</p>
                 </div>
               </li>
               <li className="flex items-start gap-3">
@@ -194,7 +195,7 @@ export function Footer() {
                 It's voting time — but you can still nominate.
               </p>
               <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-                Voting is live until midnight, 8 December. Nominations stay open alongside it: submit yourself or an artist, our team reviews every entry, and once approved fans can vote for them straight away.
+                Voting is live until midnight, {VOTING_CLOSE_MONTH_DAY}. Nominations stay open alongside it: submit yourself or an artist, our team reviews every entry, and once approved fans can vote for them straight away.
               </p>
             </div>
             <Link

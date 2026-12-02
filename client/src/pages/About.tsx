@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import { Trophy, Send, Vote, Users, MapPin, Music2, HeartHandshake } from "lucide-react";
 import { LegalLayout } from "@/components/LegalLayout";
 import { useCategories } from "@/hooks/use-categories";
-import { VOTING_OPEN_TEXT, VOTING_CLOSE_TEXT, AWARDS_VENUE, AWARDS_DATE } from "@shared/dates";
+import { VOTING_OPEN_TEXT, VOTING_CLOSE_TEXT, AWARDS_VENUE, AWARDS_DATE, AWARDS_START_TIME } from "@shared/dates";
 import {
   EDITION,
   SUPPORT_PHONE_DISPLAY,
@@ -22,7 +22,7 @@ const SECTIONS = [
   { id: "how-it-works", label: "How it works" },
   { id: "voting", label: "How voting works" },
   { id: "fairness", label: "Fairness & records" },
-  { id: "awards-night", label: "Awards night" },
+  { id: "awards-night", label: "Awards date" },
   { id: "team", label: "The team & partners" },
 ];
 
@@ -53,7 +53,7 @@ export default function About() {
           Hope Awards Kenya is a fan-voted celebration of Kenyan music, media and creativity, now in its{" "}
           <strong>{EDITION}</strong>. Artists, DJs, MCs, dancers, comedians, producers, presenters, designers and the
           crews behind them are put forward by their own communities, published as nominees, and then voted for by the
-          fans — one paid vote at a time — until the winners are revealed on awards night.
+          fans — one paid vote at a time — until the winners are revealed on the awards date.
         </>
       }
     >
@@ -89,7 +89,7 @@ export default function About() {
         <p>
           The {EDITION} is the third season. Voting opens <strong>{VOTING_OPEN_TEXT}</strong> and closes{" "}
           <strong>{VOTING_CLOSE_TEXT}</strong>, after which the votes are locked, the winners are confirmed and the
-          results are announced live on awards night.
+          results are announced live on the awards date.
         </p>
       </section>
 
@@ -196,7 +196,7 @@ export default function About() {
             won by the nominee with the most verified votes.
           </li>
           <li>
-            <strong>Awards night.</strong> Winners are announced live at {AWARDS_VENUE} — awards date {AWARDS_DATE} — and
+            <strong>Awards date.</strong> Winners are announced live at {AWARDS_VENUE} on {AWARDS_DATE} — and
             the winners are archived permanently on the <Link href="/hall-of-fame">Hall of Fame</Link>.
           </li>
         </ol>
@@ -261,10 +261,11 @@ export default function About() {
       </section>
 
       <section id="awards-night" className="scroll-mt-28">
-        <h2>Awards night</h2>
+        <h2>Awards date</h2>
         <p>
-          The {EDITION} awards gala takes place on <strong>{AWARDS_DATE}</strong>, at {AWARDS_VENUE}. The red-carpet
-          start time and access details are confirmed on this site and on our social pages closer to the night.
+          The {EDITION} awards gala takes place on <strong>{AWARDS_DATE}</strong>, at {AWARDS_VENUE}, starting at{" "}
+          <strong>{AWARDS_START_TIME}</strong>. Access details are confirmed on this site and on our social pages
+          closer to the day.
         </p>
         <p>
           Winners are called up by category, receive the trophy on stage, and are photographed, filmed and archived on the{" "}
@@ -277,7 +278,7 @@ export default function About() {
         <h2>The team, and how to work with us</h2>
         <p>
           Hope Awards Kenya is run by a small Kenyan team of organisers, reviewers and technical staff who handle
-          nominations, the nominee list, the voting platform, payment reconciliation and the awards night itself. The same
+          nominations, the nominee list, the voting platform, payment reconciliation and the awards date itself. The same
           team reviews every nomination and every vote dispute.
         </p>
         <p>
@@ -340,7 +341,7 @@ export default function About() {
             category
           </li>
           <li>
-            <MapPin className="inline w-4 h-4 text-primary" /> Awards night at {AWARDS_VENUE} · {AWARDS_DATE}
+            <MapPin className="inline w-4 h-4 text-primary" /> Awards date at {AWARDS_VENUE} · {AWARDS_DATE} · {AWARDS_START_TIME}
           </li>
           <li>
             <HeartHandshake className="inline w-4 h-4 text-primary" /> Run by Hope Awards Kenya in Nairobi, for creatives

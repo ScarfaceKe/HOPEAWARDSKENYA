@@ -5,6 +5,7 @@ import { Link } from "wouter";
 import type { ArtistResponse } from "@shared/routes";
 import { useCategories } from "@/hooks/use-categories";
 import logoImg from "/images/logo.png";
+import { AWARDS_DATE_TIME } from "@shared/dates";
 
 const groupColors: Record<string, string> = {
   "Main Awards":                    "from-yellow-500 to-amber-600",
@@ -198,7 +199,7 @@ export default function HallOfFame() {
             <Trophy className="w-12 h-12 text-yellow-400 mx-auto mb-4" />
             <h2 className="font-display text-3xl text-white mb-3">THEY WILL NEVER BE FORGOTTEN</h2>
             <p className="text-muted-foreground leading-relaxed mb-2">
-              Hope Awards Kenya 2026 — 3rd Edition. <span className="text-white font-semibold">Glorius Gospel Centre Church, Kitengela</span> — awards night 12 December 2026.
+              Hope Awards Kenya 2026 — 3rd Edition. <span className="text-white font-semibold">Glorius Gospel Centre Church, Kitengela</span> — awards date {AWARDS_DATE_TIME}.
             </p>
             <p className="text-muted-foreground/60 text-sm">
               Thank you to every fan who voted, every artist who participated, and everyone who made this possible.

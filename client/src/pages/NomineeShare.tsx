@@ -6,7 +6,8 @@ import { SiWhatsapp } from "react-icons/si";
 import { useState } from "react";
 import { isSongCategory } from "@shared/schema";
 import { useCategories } from "@/hooks/use-categories";
-import { useVotingStatus, AWARDS_DATE } from "@/hooks/use-voting-status";
+import { useVotingStatus } from "@/hooks/use-voting-status";
+import { AWARDS_DATE_TIME } from "@shared/dates";
 import { VoteDialog } from "@/components/VoteDialog";
 
 type PublicRequest = {
@@ -79,7 +80,7 @@ export default function NomineeShare() {
   const shareMessage = votingOpen
     ? `🏆 Vote for ${subject} in the ${categoryName} at Hope Awards Kenya 2026 — voting is OPEN! 1 vote = 10 KES. ${shareUrl}`
     : votingClosed
-    ? `🏆 ${subject} was nominated for ${categoryName} at Hope Awards Kenya 2026. Awards night ${AWARDS_DATE}. ${shareUrl}`
+    ? `🏆 ${subject} was nominated for ${categoryName} at Hope Awards Kenya 2026. Awards date ${AWARDS_DATE_TIME}. ${shareUrl}`
     : `🏆 ${isSong ? `${subject} is` : "I'm"} a Hope Awards Kenya 2026 nominee for ${categoryName}! Voting opens 25th October 2026 (12:00 AM EAT). Bookmark and vote when it goes live: ${shareUrl}`;
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(shareMessage)}`;
   const categoryHref = `/category/${data.category}`;
@@ -159,7 +160,7 @@ export default function NomineeShare() {
                 {votingOpen
                   ? "Voting is OPEN — vote now"
                   : votingClosed
-                  ? `Voting closed · Awards night ${AWARDS_DATE}`
+                  ? `Voting closed · Awards date ${AWARDS_DATE_TIME}`
                   : "Voting opens 25th October 2026 · 12:00 AM EAT"}
               </span>
             </div>

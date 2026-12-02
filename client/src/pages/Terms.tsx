@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import { Info } from "lucide-react";
 import { LegalLayout } from "@/components/LegalLayout";
 import { CATEGORY_CAP } from "@shared/schema";
-import { VOTING_OPEN_TEXT, VOTING_CLOSE_TEXT, AWARDS_VENUE, AWARDS_DATE } from "@shared/dates";
+import { VOTING_OPEN_TEXT, VOTING_CLOSE_TEXT, AWARDS_VENUE, AWARDS_DATE, AWARDS_START_TIME } from "@shared/dates";
 import {
   EDITION,
   SUPPORT_PHONE_DISPLAY,
@@ -25,7 +25,7 @@ const SECTIONS = [
   { id: "payment", label: "6. Price & refunds" },
   { id: "integrity", label: "7. Vote integrity" },
   { id: "enforcement", label: "8. Breaking the rules" },
-  { id: "results", label: "9. Results & awards night" },
+  { id: "results", label: "9. Results & awards date" },
   { id: "your-content", label: "10. Your content" },
   { id: "fine-print", label: "11. The small print" },
   { id: "contact", label: "12. Contact us" },
@@ -103,7 +103,7 @@ export default function Terms() {
             <strong>Voting closes:</strong> {VOTING_CLOSE_TEXT}.
           </li>
           <li>
-            <strong>Awards night:</strong> {AWARDS_DATE}, at {AWARDS_VENUE}.
+            <strong>Awards date:</strong> {AWARDS_DATE}, from {AWARDS_START_TIME}, at {AWARDS_VENUE}.
           </li>
         </ul>
         <p>
@@ -223,7 +223,7 @@ export default function Terms() {
       </section>
 
       <section id="results" className="scroll-mt-28">
-        <h2>9. Results, ties and awards night</h2>
+        <h2>9. Results, ties and awards date</h2>
         <p>
           <strong>The winner is the nominee with the most verified votes</strong> when voting closes; totals are frozen
           and checked for integrity before publication. A tie goes to the nominee backed by the most distinct paying
@@ -232,13 +232,13 @@ export default function Terms() {
           Kenyan law.
         </p>
         <p>
-          Winners are announced at {AWARDS_VENUE} on {AWARDS_DATE}. Attendance details are published closer to the time;
+          Winners are announced at {AWARDS_VENUE} on {AWARDS_DATE} from {AWARDS_START_TIME}. Attendance details are published closer to the time;
           travel, accommodation and wardrobe are your own cost, and trophies and awards have no cash equivalent (any
           partner prize carries its own terms). A winner who cannot attend collects the trophy from our Nairobi office
           within 90 days, or pays for courier.
         </p>
         <p>
-          If awards night must move — venue, weather, public-safety orders or anything outside our control — we
+          If the awards date must move — venue, weather, public-safety orders or anything outside our control — we
           reschedule it; the vote results do not change.
         </p>
       </section>

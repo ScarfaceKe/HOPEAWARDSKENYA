@@ -70,7 +70,7 @@ export default function NominateArtist() {
           </div>
           <h1 className="font-display text-3xl text-white mb-3">Awards Wrapping Up</h1>
           <p className="text-muted-foreground mb-8 leading-relaxed">
-            Voting has closed. Winners will be celebrated on awards night.
+            Voting has closed. Winners will be celebrated on the awards date.
           </p>
           <Link href="/">
             <span className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-black font-display rounded-xl cursor-pointer hover:bg-primary/90 transition-all" data-testid="link-back-home">

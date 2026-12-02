@@ -2,6 +2,16 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Trophy, Flame, Zap, CheckCircle2, Circle, ChevronRight } from "lucide-react";
 import { VOTING_START, VOTING_PUBLIC_END, AWARDS_DATE, getVotingPhase } from "@/hooks/use-voting-status";
+import {
+  AWARDS_DATE_SHORT,
+  AWARDS_START_TIME,
+  VOTING_CLOSE_COUNTDOWN,
+  VOTING_CLOSE_TIMELINE,
+  VOTING_CLOSE_TIMELINE_LIVE,
+  VOTING_ENTRIES_CLOSE_DAY_SHORT,
+  VOTING_OPEN_COUNTDOWN,
+  VOTING_OPEN_TIMELINE,
+} from "@shared/dates";
 
 function getTimeLeft(target: number) {
   const diff = target - Date.now();
@@ -75,16 +85,16 @@ function Dot({ color }: { color: "gold" | "green" }) {
 function Timeline({ phase }: { phase: "pre" | "open" }) {
   const steps = phase === "pre"
     ? [
-        { label: "Entries Open",     date: "Now → 24 Oct",        done: false,           active: true  },
-        { label: "Voting Opens",     date: "25 Oct · Midnight",   done: false,           active: false },
-        { label: "Voting Closes",    date: "8 Dec · Midnight",    done: false,           active: false },
-        { label: "Awards Night",     date: "12 Dec 2026",         done: false,           active: false },
+        { label: "Entries Open",     date: `Now → ${VOTING_ENTRIES_CLOSE_DAY_SHORT}`, done: false,   active: true  },
+        { label: "Voting Opens",     date: VOTING_OPEN_TIMELINE,  done: false,           active: false },
+        { label: "Voting Closes",    date: VOTING_CLOSE_TIMELINE, done: false,           active: false },
+        { label: "Awards Date",     date: AWARDS_DATE_SHORT,     done: false,           active: false },
       ]
     : [
-        { label: "Voting Opens",     date: "25 Oct · Midnight",   done: true,            active: false },
-        { label: "Voting Now Live",  date: "Until 8 Dec · Midnt", done: false,           active: true  },
-        { label: "Voting Closes",    date: "8 Dec · Midnight",    done: false,           active: false },
-        { label: "Awards Night",     date: "12 Dec 2026",         done: false,           active: false },
+        { label: "Voting Opens",     date: VOTING_OPEN_TIMELINE,  done: true,            active: false },
+        { label: "Voting Now Live",  date: VOTING_CLOSE_TIMELINE_LIVE, done: false,       active: true  },
+        { label: "Voting Closes",    date: VOTING_CLOSE_TIMELINE, done: false,           active: false },
+        { label: "Awards Date",     date: AWARDS_DATE_SHORT,     done: false,           active: false },
       ];
 
   return (
@@ -157,7 +167,7 @@ export function Countdown() {
         </div>          <div className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary/10 border border-primary/30">
           <Trophy className="w-4 h-4 text-primary" />
           <span className="text-primary font-bold tracking-wider text-sm">
-            Awards Ceremony — {AWARDS_DATE}
+            Awards Ceremony — {AWARDS_DATE} · {AWARDS_START_TIME}
           </span>
         </div>
         <p className="text-xs text-muted-foreground/40">Glorius Gospel Centre Church, Kitengela</p>
@@ -193,7 +203,7 @@ export function Countdown() {
                   <Flame className="w-4 h-4 text-orange-400 animate-pulse" />
                 </div>
                 <p className="text-[10px] text-orange-500/50 font-semibold tracking-widest uppercase">
-                  25th October 2026 · 12:00 AM (Midnight) EAT
+                  {VOTING_OPEN_COUNTDOWN}
                 </p>
               </>
             ) : (
@@ -206,7 +216,7 @@ export function Countdown() {
                   <Zap className="w-4 h-4 text-rose-400 animate-pulse" />
                 </div>
                 <p className="text-[10px] text-rose-500/50 font-semibold tracking-widest uppercase">
-                  8th December 2026 · 12:00 AM (Midnight) EAT
+                  {VOTING_CLOSE_COUNTDOWN}
                 </p>
               </>
             )}
@@ -260,7 +270,7 @@ export function Countdown() {
             <Trophy className={`w-3.5 h-3.5 ${isPrePhase ? "text-orange-400/60" : "text-rose-400/60"}`} />
             <span className={`text-[11px] font-semibold
               ${isPrePhase ? "text-orange-400/60" : "text-rose-400/60"}`}>
-              Awards Night — <span className={isPrePhase ? "text-orange-300" : "text-rose-300"}>{AWARDS_DATE}</span> · Glorius Gospel Centre Church, Kitengela
+              Awards Date — <span className={isPrePhase ? "text-orange-300" : "text-rose-300"}>{AWARDS_DATE}</span> · {AWARDS_START_TIME} · Glorius Gospel Centre Church, Kitengela
             </span>
           </div>
         </motion.div>

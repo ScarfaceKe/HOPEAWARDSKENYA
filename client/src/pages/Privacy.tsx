@@ -194,7 +194,7 @@ export default function Privacy() {
         </ul>
         <p>
           We do not use your contact number to send you third-party marketing, and we do not pass it to sponsors, labels or
-          other nominees. We may WhatsApp or call you about your own entry, your own votes or the awards night.
+          other nominees. We may WhatsApp or call you about your own entry, your own votes or the awards date.
         </p>
       </section>
 

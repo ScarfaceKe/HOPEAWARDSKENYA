@@ -277,7 +277,7 @@ export default function CategoryPage() {
                   </Link>
                 </>
               ) : (
-                <p className="text-muted-foreground/60 text-sm max-w-sm">Check back soon — winners will be announced on awards night.</p>
+                <p className="text-muted-foreground/60 text-sm max-w-sm">Check back soon — winners will be announced on the awards date.</p>
               )}
             </div>
           ) : (

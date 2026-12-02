@@ -7,7 +7,18 @@ import { useVotingStatus } from "@/hooks/use-voting-status";
 import logoImg from "/images/logo.png";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { AWARDS_DATE } from "@shared/dates";
+import {
+  AWARDS_DATE,
+  AWARDS_DATE_SHORT,
+  AWARDS_DATE_TIME,
+  AWARDS_START_TIME,
+  VOTING_CLOSE_DATE,
+  VOTING_CLOSE_DAY_SHORT,
+  VOTING_CLOSE_MONTH_DAY,
+  VOTING_OPEN_DATE,
+  VOTING_OPEN_DAY_SHORT,
+  VOTING_OPEN_MONTH_DAY,
+} from "@shared/dates";
 
 /**
  * "12 December 2026" -> the awards-night card shows the day big, month/year small.
@@ -43,8 +54,8 @@ function NominationShareBanner() {
 
   const waMessage = encodeURIComponent(
     votingLive
-      ? `🏆 *HOPE AWARDS KENYA 2026* — voting is LIVE!\n\n1 vote = 10 KES, paid with M-Pesa.\n\n👉 Vote for your favourite here:\n${voteUrl}\n\nVoting closes 8th December 2026. Awards night: 12 December 2026.\n\n🌟 Share with every fan you know!`
-      : `🎵 *HOPE AWARDS KENYA 2026* 🏆\n\nAre you an Artist, DJ or MC? Now is your chance!\n\n👉 Nominate yourself here:\n${nominationUrl}\n\nVoting opens 25th October 2026. Awards night: 12 December 2026.\n\n🌟 Share with every artist you know!`
+      ? `🏆 *HOPE AWARDS KENYA 2026* — voting is LIVE!\n\n1 vote = 10 KES, paid with M-Pesa.\n\n👉 Vote for your favourite here:\n${voteUrl}\n\nVoting closes ${VOTING_CLOSE_DATE}. Awards date: ${AWARDS_DATE_TIME}.\n\n🌟 Share with every fan you know!`
+      : `🎵 *HOPE AWARDS KENYA 2026* 🏆\n\nAre you an Artist, DJ or MC? Now is your chance!\n\n👉 Nominate yourself here:\n${nominationUrl}\n\nVoting opens ${VOTING_OPEN_DATE}. Awards date: ${AWARDS_DATE_TIME}.\n\n🌟 Share with every artist you know!`
   );
   const waLink = `https://wa.me/?text=${waMessage}`;
 
@@ -67,8 +78,8 @@ function NominationShareBanner() {
               </h2>
               <p className="text-muted-foreground text-lg leading-relaxed max-w-xl mx-auto lg:mx-0">
                 {votingLive
-                  ? "The vote is open. Pick your favourite artist, DJ or MC, pay with M-Pesa and put them ahead — 1 vote is 10 KES. Voting closes midnight, 8 December."
-                  : "Are you an artist, DJ or MC? Submit your own nomination now — voting opens on 25 October. Share this link with every artist you know."}
+                  ? `The vote is open. Pick your favourite artist, DJ or MC, pay with M-Pesa and put them ahead — 1 vote is 10 KES. Voting closes midnight, ${VOTING_CLOSE_MONTH_DAY}.`
+                  : `Are you an artist, DJ or MC? Submit your own nomination now — voting opens on ${VOTING_OPEN_MONTH_DAY}. Share this link with every artist you know.`}
               </p>
             </div>
 
@@ -231,13 +242,13 @@ export default function Home() {
     : [];
 
   const heroBadge = phase === "pre"
-    ? { text: "Nominations open — voting starts 25 Oct" }
+    ? { text: `Nominations open — voting starts ${VOTING_OPEN_DAY_SHORT}` }
     : phase === "open"
     ? { text: "Live voting open" }
     : { text: "Results out — Hall of Fame is open" };
 
   const heroDesc = phase === "pre"
-    ? "Nominate yourself or your favourite artist now. Voting starts 25th October 2026 at midnight — 1 vote is 10 KES."
+    ? `Nominate yourself or your favourite artist now. Voting starts ${VOTING_OPEN_DATE} at midnight — 1 vote is 10 KES.`
     : phase === "open"
     ? "Vote for Kenya's best artists, DJs, MCs and more. Pick a category and back your favourite — 1 vote is 10 KES."
     : "The votes have been counted and the winners crowned. See who took it home across every category.";
@@ -246,7 +257,7 @@ export default function Home() {
     { icon: Trophy,       label: "Categories",     value: "60+" },
     { icon: Star,         label: "Nominees live",  value: capacityData ? `${activeCategories.reduce((a: number, c: any) => a + (categoryCounts[c.id] ?? 0), 0)}` : "—" },
     { icon: Vote,         label: "Cost per vote",  value: "10 KES" },
-    { icon: CalendarDays, label: "Voting closes",  value: "8 Dec" },
+    { icon: CalendarDays, label: "Voting closes",  value: VOTING_CLOSE_DAY_SHORT },
   ];
 
   return (
@@ -372,15 +383,15 @@ export default function Home() {
 
               {/* Anchored info chips with real content */}
               <div className="absolute -left-3 sm:-left-8 top-10 glass-strong rounded-2xl px-4 py-3 shadow-xl shadow-black/40">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Awards night</p>
-                <p className="font-display text-lg text-foreground leading-tight">12 Dec 2026</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Awards date</p>
+                <p className="font-display text-lg text-foreground leading-tight">{AWARDS_DATE_SHORT} · {AWARDS_START_TIME}</p>
               </div>
               <div className="absolute -right-2 sm:-right-6 bottom-28 glass-gold rounded-2xl px-4 py-3 shadow-xl shadow-black/40">
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
                   {phase === "pre" ? "Voting opens" : "Voting closes"}
                 </p>
                 <p className="font-display text-lg text-foreground leading-tight">
-                  {phase === "pre" ? "25 October" : "8 December"}
+                  {phase === "pre" ? VOTING_OPEN_MONTH_DAY : VOTING_CLOSE_MONTH_DAY}
                 </p>
               </div>
               <div className="absolute right-0 top-11 sm:top-16 sm:right-3 glass-green rounded-2xl px-4 py-3 shadow-xl shadow-black/40">
@@ -421,26 +432,26 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ═══════════ AWARDS NIGHT ═══════════ */}
+      {/* ═══════════ AWARDS DATE ═══════════ */}
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="relative rounded-[2.25rem] overflow-hidden border border-primary/25"
             style={{ background: "linear-gradient(115deg, rgba(240,100,66,0.20), rgba(228,88,130,0.14) 50%, rgba(38,178,152,0.14))" }}>
             <div className="relative z-10 grid lg:grid-cols-[1.6fr_1fr] gap-8 items-center p-8 md:p-12">
               <div className="text-center lg:text-left">
-                <Eyebrow tone="rose">The big night</Eyebrow>
+                <Eyebrow tone="rose">The big day</Eyebrow>
                 <h2 className="font-display text-4xl md:text-5xl text-foreground mt-3 leading-[1.05]">
-                  Awards night is coming
+                  Awards date is coming
                 </h2>
                 <p className="text-muted-foreground text-lg mt-4 max-w-xl mx-auto lg:mx-0">
-                  Winners are crowned live on {AWARDS_DATE} at Glorius Gospel Centre Church, Kitengela.
+                  Winners are crowned live on {AWARDS_DATE} from {AWARDS_START_TIME} at Glorius Gospel Centre Church, Kitengela.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-3 text-foreground/85 font-semibold">
                   <span className="inline-flex items-center gap-2"><MapPin className="w-5 h-5 text-accent" /> Glorius Gospel Centre Church, Kitengela</span>
-                  <span className="inline-flex items-center gap-2"><CalendarDays className="w-5 h-5 text-accent" /> Doors 4:00 PM</span>
+                  <span className="inline-flex items-center gap-2"><CalendarDays className="w-5 h-5 text-accent" /> Starts {AWARDS_START_TIME}</span>
                 </div>
               </div>
-              {/* Awards-night card: the date is known, so this shows the trophy and
+              {/* Awards-date card: the date is known, so this shows the trophy and
                   12 December rather than repeating the (already passed) open date. */}
               <div className="relative rounded-[1.75rem] glass-strong px-6 py-7 text-center overflow-hidden">
                 {/* Warm halo behind the trophy */}
@@ -449,7 +460,7 @@ export default function Home() {
                   className="pointer-events-none absolute left-1/2 top-8 -translate-x-1/2 h-32 w-32 rounded-full blur-2xl"
                   style={{ background: "radial-gradient(circle, rgba(240,100,66,0.55), rgba(240,100,66,0) 70%)" }}
                 />
-                <p className="relative text-[10px] font-bold uppercase tracking-[0.22em] text-primary">Awards night</p>
+                <p className="relative text-[10px] font-bold uppercase tracking-[0.22em] text-primary">Awards date</p>
 
                 <svg
                   role="img"
@@ -641,7 +652,7 @@ export default function Home() {
                 Kenya decides. Ten shillings at a time.
               </h2>
               <p className="text-muted-foreground text-lg max-w-2xl mx-auto mb-8">
-                Support the artists who carry Kenyan music, media and culture. Voting closes on 8th December 2026.
+                Support the artists who carry Kenyan music, media and culture. Voting closes on {VOTING_CLOSE_DATE}.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <button
