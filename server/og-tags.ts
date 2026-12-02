@@ -1,7 +1,7 @@
 import { storage } from "./storage";
 import { CATEGORIES, isSongCategory } from "../shared/schema";
 import { categoryMetaDescription } from "@shared/categoryContent";
-import { VOTING_START, VOTING_END, AWARDS_DATE, AWARDS_START_TIME } from "@shared/dates";
+import { VOTING_START, VOTING_END, VOTING_OPEN_DATE, VOTING_CLOSE_DATE, AWARDS_DATE, AWARDS_START_TIME } from "@shared/dates";
 
 const SITE_ORIGIN = "https://hopeawards.co.ke";
 
@@ -17,7 +17,7 @@ function currentPhase(): VotingPhase {
 const INFO_PAGES: Record<string, { title: string; description: string; imageAlt: string }> = {
   "/about": {
     title: "About Hope Awards Kenya 2026 — 3rd Edition",
-    description: `Who Hope Awards Kenya is, and how the 3rd Edition works: ${CATEGORIES.length} fan-voted categories across music, media, performance, production and regional culture. Nominations are free; voting runs 25th October to 8th December 2026 at 1 Vote = 10 KES.`,
+    description: `Who Hope Awards Kenya is, and how the 3rd Edition works: ${CATEGORIES.length} fan-voted categories across music, media, performance, production and regional culture. Nominations are free; voting runs ${VOTING_OPEN_DATE} to ${VOTING_CLOSE_DATE} at 1 Vote = 10 KES.`,
     imageAlt: "Hope Awards Kenya 2026 — 3rd Edition",
   },
   "/terms": {
@@ -103,7 +103,7 @@ export async function getOgOverrideForUrl(url: string): Promise<OgOverride | nul
         description = `${intro} Voting has closed — winners revealed live on the awards date, ${AWARDS_DATE} at ${AWARDS_START_TIME}.`.trim();
       } else {
         title = `${cat.name} Nominees | Hope Awards Kenya 2026`;
-        description = `${intro} Voting opens 25th October 2026 (12:00 AM EAT) at 1 Vote = 10 KES.`.trim();
+        description = `${intro} Voting opens ${VOTING_OPEN_DATE} (12:00 AM EAT) at 1 Vote = 10 KES.`.trim();
       }
       return {
         title,
@@ -168,7 +168,7 @@ export async function getOgOverrideForUrl(url: string): Promise<OgOverride | nul
         description = `${subject} was nominated for ${categoryName} at Hope Awards Kenya 2026. Voting has closed — winners revealed live on the awards date, ${AWARDS_DATE} at ${AWARDS_START_TIME}.`;
       } else {
         title = `Vote ${r.name} - ${categoryName} | Hope Awards Kenya 2026`;
-        description = `Support ${subject} for ${categoryName} at Hope Awards Kenya 2026 (3rd Edition). Voting opens 25th October 2026 (12:00 AM EAT). 1 Vote = 10 KES.`;
+        description = `Support ${subject} for ${categoryName} at Hope Awards Kenya 2026 (3rd Edition). Voting opens ${VOTING_OPEN_DATE} (12:00 AM EAT). 1 Vote = 10 KES.`;
       }
       return {
         title,
@@ -204,7 +204,7 @@ export async function getOgOverrideForUrl(url: string): Promise<OgOverride | nul
       description = `${artist.name} was nominated for ${categoryName} at Hope Awards Kenya 2026. Voting has closed — winners revealed live on the awards date, ${AWARDS_DATE} at ${AWARDS_START_TIME}.`;
     } else {
       title = `Vote ${artist.name} - ${categoryName} | Hope Awards Kenya 2026`;
-      description = `Support ${artist.name} for ${categoryName} at Hope Awards Kenya 2026. Voting opens 25th October 2026 (12:00 AM EAT). 1 Vote = 10 KES.`;
+      description = `Support ${artist.name} for ${categoryName} at Hope Awards Kenya 2026. Voting opens ${VOTING_OPEN_DATE} (12:00 AM EAT). 1 Vote = 10 KES.`;
     }
 
     return {

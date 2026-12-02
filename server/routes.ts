@@ -14,6 +14,7 @@ import {
 } from "./job-runner";
 import { apiCache, imgCache, TTL_API, TTL_IMG } from "./cache";
 import { api } from "@shared/routes";
+import { VOTING_OPEN_DATE } from "@shared/dates";
 import { insertRequestSchema, CATEGORIES, type ArtistResponse, type AwardCategoryOption, type PendingPayment, type NomineeNotification } from "@shared/schema";
 import { DISCOVERY_TAGS, categoriesWithTag, type DiscoveryTagId } from "@shared/categoryContent";
 import {
@@ -1231,7 +1232,7 @@ export async function registerRoutes(
     const now = Date.now();
 
     if (now < VOTING_START) {
-      return res.status(403).json({ message: "Voting has not started yet. Voting opens 25th October 2026 at 12:00 AM (midnight) EAT." });
+      return res.status(403).json({ message: `Voting has not started yet. Voting opens ${VOTING_OPEN_DATE} at 12:00 AM (midnight) EAT.` });
     }
     if (now > VOTING_END) {
       return res.status(403).json({ message: "Voting has closed. Thank you for participating in Hope Awards Kenya 2026." });

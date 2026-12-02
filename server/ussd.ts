@@ -19,7 +19,7 @@
 
 import crypto from "crypto";
 import type { Express, Request, Response } from "express";
-import { VOTING_CLOSE_TEXT, VOTING_END, VOTING_OPEN_TEXT, VOTING_START } from "@shared/dates";
+import { VOTING_CLOSE_DAY_SHORT, VOTING_CLOSE_TEXT, VOTING_END, VOTING_OPEN_TEXT, VOTING_START } from "@shared/dates";
 import {
   SUPPORT_PHONE_DISPLAY,
   USSD_SHORTCODE,
@@ -422,7 +422,7 @@ export async function handleUssd(
       }
       if (pressed === "2") {
         sessions.delete(sessionId);
-        return end("Cancelled. No payment was\nrequested. Dial again\nany time before 8 Dec.");
+        return end(`Cancelled. No payment was\nrequested. Dial again\nany time before ${VOTING_CLOSE_DAY_SHORT}.`);
       }
       if (pressed !== "1") {
         return confirmScreen(artist.name, artist.categoryName, votes, votes * VOTE_PRICE_KES);
