@@ -17,7 +17,7 @@ export const VOTING_START = new Date("2026-10-25T00:00:00+03:00").getTime();
 export const VOTING_END = new Date("2026-12-09T00:15:00+03:00").getTime();
 
 /** Publicly displayed close time (midnight on the 8th) — UI/meta copies only. */
-export const VOTING_PUBLIC_END = new Date("2026-12-08T00:00:00+03:00").getTime();
+export const VOTING_PUBLIC_END = new Date("2026-12-09T00:00:00+03:00").getTime();
 
 /** Short label for interpolated strings, e.g. `Awards night ${AWARDS_DATE}.` */
 export const AWARDS_DATE = "12 December 2026";
