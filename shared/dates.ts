@@ -123,6 +123,11 @@ function isMidnight(ms: number): boolean {
   return clockTime(ms).startsWith("12:00 AM");
 }
 
+/** "Sat" — the weekday, read in Nairobi like every other label. */
+export function weekdayShort(ms: number): string {
+  return new Intl.DateTimeFormat("en-GB", { timeZone: NAIROBI_TZ, weekday: "short" }).format(ms);
+}
+
 /* ── Voting window, as fans read it ───────────────────────────────────────── */
 
 /** The day fans are told voting closes: the final day that the announced
@@ -142,6 +147,8 @@ export const VOTING_CLOSE_DAY_SHORT = dayMonthShort(VOTING_CLOSE_DAY); // "8 Dec
 
 export const AWARDS_DATE = plainDate(AWARDS_DAY);          // "12 December 2026"
 export const AWARDS_DATE_SHORT = shortDate(AWARDS_DAY);   // "12 Dec 2026"
+export const AWARDS_DAY_MONTH = dayMonthShort(AWARDS_DAY); // "12 Dec"
+export const AWARDS_WEEKDAY_SHORT = weekdayShort(AWARDS_DAY); // "Sat"
 
 /** The gala starts at 2:00 PM EAT — a daytime event. */
 export const AWARDS_START_TIME = "2:00 PM";

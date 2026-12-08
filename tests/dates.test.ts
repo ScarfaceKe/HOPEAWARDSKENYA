@@ -27,6 +27,8 @@ import {
   VOTING_OPEN_KEY_DATE,
   VOTING_OPEN_TIMELINE,
   AWARDS_DAY,
+  AWARDS_DAY_MONTH,
+  AWARDS_WEEKDAY_SHORT,
   HALL_OF_FAME_REVEAL,
   HALL_OF_FAME_REVEAL_TEXT,
 } from "../shared/dates";
@@ -51,6 +53,11 @@ test("the public close is midnight EAT at the end of 8 December", () => {
     Date.parse("2026-12-09T00:00:00+03:00"),
     "8 Dec at midnight is 00:00 on 9 Dec, not 00:00 on the 8th",
   );
+});
+
+test("the awards-day labels read from the awards date, not a typed date", () => {
+  assert.equal(AWARDS_WEEKDAY_SHORT, "Sat", "12 December 2026 is a Saturday in Nairobi");
+  assert.equal(AWARDS_DAY_MONTH, "12 Dec", "the short card label is the awards day and month");
 });
 
 test("the Hall of Fame reveals at 4:00 PM EAT on awards day", () => {
