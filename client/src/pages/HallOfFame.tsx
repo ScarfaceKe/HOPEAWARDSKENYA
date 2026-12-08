@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { Trophy, Crown, Star, ArrowLeft, Sparkles } from "lucide-react";
+import { Trophy, Crown, Star, ArrowLeft, Sparkles, Lock } from "lucide-react";
 import { Link } from "wouter";
 import type { ArtistResponse } from "@shared/routes";
+import { HALL_OF_FAME_REVEAL_TEXT } from "@shared/dates";
 import { useCategories } from "@/hooks/use-categories";
 import logoImg from "/images/logo.png";
 import { AWARDS_DATE_TIME } from "@shared/dates";
@@ -18,22 +19,26 @@ const groupColors: Record<string, string> = {
   "Special Recognition":            "from-amber-400 to-yellow-600",
 };
 
+/**
+ * The server seals the winners until the reveal moment and never sends a vote
+ * count, before or after it. The page only has to show whichever state it gets.
+ */
+interface HallOfFameResponse {
+  revealed: boolean;
+  revealAt: number;
+  winners?: ArtistResponse[];
+}
+
 export default function HallOfFame() {
-  const { data: allArtists = [], isLoading } = useQuery<ArtistResponse[]>({
-    queryKey: ["/api/artists"],
+  const { data, isLoading } = useQuery<HallOfFameResponse>({
+    queryKey: ["/api/hall-of-fame"],
+    // The reveal happens without a reload: one cheap date check a minute.
+    refetchInterval: 60_000,
   });
   const { categories } = useCategories();
 
-  const winnersByCategory: Record<string, ArtistResponse | undefined> = {};
-  for (const cat of categories) {
-    const inCat = allArtists
-      .filter((a) => a.category === cat.id)
-      .sort((a, b) => (b.totalVotes ?? 0) - (a.totalVotes ?? 0));
-    if (inCat.length > 0 && (inCat[0].totalVotes ?? 0) > 0) {
-      winnersByCategory[cat.id] = inCat[0];
-    }
-  }
-
+  const revealed = data?.revealed === true;
+  const winnerByCategory = new Map((data?.winners ?? []).map((w) => [w.category, w] as const));
   const groups = Array.from(new Set(categories.map((c) => c.group)));
 
   return (
@@ -56,8 +61,7 @@ export default function HallOfFame() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
           <Link href="/">
             <button className="inline-flex items-center gap-2 text-muted-foreground hover:text-white transition-colors mb-8 text-sm">
-              <ArrowLeft className="w-4 h-4" />
-              Back to Home
+              <ArrowLeft className="w-4 h-4" /> Back to Home
             </button>
           </Link>
 
@@ -84,8 +88,17 @@ export default function HallOfFame() {
               </span>
             </h1>
             <p className="text-muted-foreground text-lg max-w-xl mx-auto leading-relaxed">
-              These are the winners of the <strong className="text-white">Hope Awards Kenya 2026</strong> — 3rd Edition.
-              They rose above the rest, earned their votes, and will never be forgotten.
+              {revealed ? (
+                <>
+                  These are the winners of the <strong className="text-white">Hope Awards Kenya 2026</strong> — 3rd Edition.
+                  They rose above the rest, earned their votes, and will never be forgotten.
+                </>
+              ) : (
+                <>
+                  The winners of the <strong className="text-white">Hope Awards Kenya 2026</strong> — 3rd Edition —
+                  are revealed on {HALL_OF_FAME_REVEAL_TEXT}.
+                </>
+              )}
             </p>
           </motion.div>
         </div>
@@ -101,11 +114,24 @@ export default function HallOfFame() {
                 Loading winners…
               </div>
             </div>
+          ) : !revealed ? (
+            <div className="max-w-xl mx-auto text-center px-4" data-testid="hof-sealed">
+              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-yellow-500/10 border border-yellow-500/30 flex items-center justify-center">
+                <Lock className="w-9 h-9 text-yellow-400" />
+              </div>
+              <h2 className="font-display text-3xl text-white mb-3">WINNERS UNDER SEAL</h2>
+              <p className="text-muted-foreground leading-relaxed mb-3">
+                The winners are revealed on <span className="text-yellow-400 font-semibold">{HALL_OF_FAME_REVEAL_TEXT}</span>.
+                This page opens by itself at that moment.
+              </p>
+              <p className="text-muted-foreground/60 text-sm">
+                Vote counts are private. Only the winners will be shown.
+              </p>
+            </div>
           ) : (
             groups.map((group, gi) => {
-              const cats = categories.filter((c) => c.group === group);
-              const winners = cats.filter((c) => winnersByCategory[c.id]);
-              if (winners.length === 0) return null;
+              const cats = categories.filter((c) => c.group === group && winnerByCategory.has(c.id));
+              if (cats.length === 0) return null;
               const gradient = groupColors[group as string] || "from-gray-400 to-gray-600";
 
               return (
@@ -125,8 +151,8 @@ export default function HallOfFame() {
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {winners.map((cat, wi) => {
-                      const winner = winnersByCategory[cat.id]!;
+                    {cats.map((cat, wi) => {
+                      const winner = winnerByCategory.get(cat.id)!;
                       return (
                         <motion.div
                           key={cat.id}
@@ -154,14 +180,6 @@ export default function HallOfFame() {
                                     (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800";
                                   }}
                                 />
-                                {/* Vote count badge */}
-                                <div className="absolute bottom-3 right-3 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/70 border border-yellow-500/30 backdrop-blur-sm">
-                                  <Trophy className="w-3 h-3 text-yellow-400" />
-                                  <span className="text-yellow-300 font-display text-sm font-bold">
-                                    {(winner.totalVotes ?? 0).toLocaleString()}
-                                  </span>
-                                  <span className="text-white/50 text-[10px]">votes</span>
-                                </div>
                               </div>
 
                               {/* Info */}

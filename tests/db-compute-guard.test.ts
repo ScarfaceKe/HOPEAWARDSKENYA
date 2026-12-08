@@ -85,5 +85,8 @@ test("the vote dialog backs off instead of polling the status route every 3 seco
   const dialog = read("client", "src", "components", "VoteDialog.tsx");
   assert.match(dialog, /POLL_INTERVAL_SLOW_MS = 8_000/);
   assert.doesNotMatch(dialog, /pollTimerRef\.current = setInterval/);
-  assert.match(dialog, /LIVE_TOTAL_MAX_MS/, "the success screen must stop refreshing eventually");
+  // Vote counts are private, so there is no live tally to refresh: confirmation
+  // is the last status call the dialog makes.
+  assert.doesNotMatch(dialog, /setInterval/, "the success screen must not keep polling for a tally");
+  assert.doesNotMatch(dialog, /LIVE_TOTAL/);
 });

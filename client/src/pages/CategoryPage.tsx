@@ -8,13 +8,11 @@ import { categorySummary } from "@shared/categoryContent";
 import { useVotingStatus } from "@/hooks/use-voting-status";
 import { useEffect, useState, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { queryClient } from "@/lib/queryClient";
 import confetti from "canvas-confetti";
 
 type VoteSuccess = {
   artistName: string;
   votes: number;
-  totalVotes: number;
 };
 
 function safeSessionGet(key: string): string | null {
@@ -95,13 +93,7 @@ export default function CategoryPage() {
               : typeof pending.votes === "number"
                 ? pending.votes
                 : 1;
-          const totalVotes = typeof data.totalVotes === "number" ? data.totalVotes : 0;
-
-          try {
-            await queryClient.refetchQueries({ queryKey: ["/api/artists"] });
-          } catch {}
-
-          setVoteSuccess({ artistName, votes, totalVotes });
+          setVoteSuccess({ artistName, votes });
         } else {
           toast({
             title: "Payment Not Confirmed",
@@ -163,20 +155,6 @@ export default function CategoryPage() {
             <p className="text-muted-foreground text-sm">
               <span className="text-white font-semibold">{voteSuccess.votes} vote{voteSuccess.votes !== 1 ? "s" : ""}</span> cast · {category?.name} · Hope Awards Kenya 2026
             </p>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.4, type: "spring", bounce: 0.5 }}
-            className="flex flex-col items-center gap-1 px-10 py-5 bg-black/60 border-2 border-primary/50 rounded-2xl shadow-[0_0_30px_rgba(255,215,0,0.15)]"
-            data-testid="text-vote-total"
-          >
-            <span className="text-muted-foreground text-xs uppercase tracking-[0.2em] font-bold">Total votes now</span>
-            <span className="font-display text-primary text-6xl neon-text-gold leading-none">
-              {voteSuccess.totalVotes > 0 ? voteSuccess.totalVotes.toLocaleString() : "—"}
-            </span>
-            <span className="text-muted-foreground/60 text-xs">and climbing 🚀</span>
           </motion.div>
 
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55 }} className="space-y-3 pt-2">

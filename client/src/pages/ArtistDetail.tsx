@@ -3,7 +3,7 @@ import { useArtist } from "@/hooks/use-artists";
 import { useState } from "react";
 import { VoteDialog, type VoteConfirmation } from "@/components/VoteDialog";
 import { motion } from "framer-motion";
-import { ArrowLeft, Flame, Share2, Loader2, Lock, Trophy, ChevronLeft, Zap } from "lucide-react";
+import { ArrowLeft, Share2, Loader2, Lock, Trophy, ChevronLeft, Zap } from "lucide-react";
 import { useCategories } from "@/hooks/use-categories";
 import { useVotingStatus, AWARDS_DATE } from "@/hooks/use-voting-status";
 import { USSD_SHORTCODE, ussdNomineeCode } from "@shared/site";
@@ -126,14 +126,8 @@ export default function ArtistDetail() {
             >
               {justVoted && (
                 <div className="text-center mb-8">
-                  <p className="text-muted-foreground text-sm uppercase tracking-widest font-semibold mb-3">Total votes for this nominee</p>
-                  <div className="flex items-center justify-center gap-3 font-display text-white">
-                    <Flame className="w-10 h-10 text-primary animate-pulse" />
-                    <span className="text-5xl" data-testid="text-detail-votes">
-                      {justVoted.totalVotes != null ? justVoted.totalVotes.toLocaleString() : "—"}
-                    </span>
-                  </div>
-                  <p className="text-secondary text-sm font-semibold mt-3" data-testid="text-detail-your-votes">
+                  {/* The nominee's tally is never shown — only this fan's own order. */}
+                  <p className="text-secondary text-sm font-semibold" data-testid="text-detail-your-votes">
                     ✓ +{justVoted.votesAdded.toLocaleString()} vote{justVoted.votesAdded === 1 ? "" : "s"} counted
                   </p>
                 </div>

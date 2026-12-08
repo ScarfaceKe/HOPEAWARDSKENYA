@@ -10,11 +10,12 @@
  * a real prompt or a real charge.
  *
  * The regression this locks down is the one a fan notices: after paying, the
- * "Total votes now" tile and the tally behind the dialog must show the new
- * number, and must keep moving while they watch — never fall back to 0 and never
- * freeze on the value the page loaded with. Failures must say so plainly, a
- * slow first request must explain the wait instead of looking dead, and a poll
- * that answers after the fan closed the dialog must not celebrate behind them.
+ * confirmation must show the votes their own order added. Nominee tallies are
+ * private, so no total is shown anywhere, and the dialog must not keep polling
+ * the status route once the payment is confirmed. Failures must say so plainly,
+ * a slow first request must explain the wait instead of looking dead, and a
+ * poll that answers after the fan closed the dialog must not celebrate behind
+ * them.
  */
 import { test, expect, type Page } from "@playwright/test";
 import { VOTING_START } from "../../shared/dates";
@@ -39,19 +40,16 @@ const ARTIST = {
 interface GatewayState {
   /** Set once the fan has "entered their PIN": polls start answering `recorded`. */
   recorded: boolean;
-  /** The nominee's running total the status route reports. */
-  totalVotes: number | null;
   orders: Array<{ artistId: number; votesAdded: number; phone: string }>;
   statusPolls: number;
 }
 
 /** The status payload for a vote that is genuinely on the board. */
-function recordedResponse(votesAdded: number, totalVotes: number | null) {
+function recordedResponse(votesAdded: number) {
   return {
     status: "recorded",
     vote: { paymentReference: REFERENCE, artistId: ARTIST_ID, votesAdded },
     votesAdded,
-    totalVotes,
   };
 }
 
@@ -85,7 +83,6 @@ async function stubAuthAndGateway(page: Page, state: GatewayState) {
         status: "recorded",
         vote: { paymentReference: REFERENCE, artistId: ARTIST_ID, votesAdded: 5 },
         votesAdded: 5,
-        totalVotes: state.totalVotes,
       },
     });
   });
@@ -106,7 +103,7 @@ async function startVote(page: Page, votes: number, phone: string) {
 let state: GatewayState;
 
 test.beforeEach(async ({ page }) => {
-  state = { recorded: false, totalVotes: 1_250, orders: [], statusPolls: 0 };
+  state = { recorded: false, orders: [], statusPolls: 0 };
 
   // Voting is only open inside the schedule window. Fixing the browser clock
   // inside it keeps this test honest after the real close, and `setFixedTime`
@@ -117,7 +114,7 @@ test.beforeEach(async ({ page }) => {
   await stubAuthAndGateway(page, state);
 });
 
-test("the confirmation shows the votes added and the live total, and the total keeps climbing", async ({ page }) => {
+test("the confirmation shows the votes added and no tally", async ({ page }) => {
   await startVote(page, 5, "0712 345 678");
 
   // The fan entered their PIN; the next poll reports the vote as recorded.
@@ -125,24 +122,23 @@ test("the confirmation shows the votes added and the live total, and the total k
 
   await expect(page.getByText("VOTE LANDED")).toBeVisible();
   await expect(page.getByTestId("votes-added")).toHaveText("+5");
-  await expect(page.getByTestId("new-total")).toHaveText("1,250");
-  await expect(page.getByTestId("live-total-indicator")).toBeVisible();
 
   // One order, for the whole number of votes, with the M-Pesa number normalised
   // to the 254… form the gateway and the vote tables both expect.
   expect(state.orders).toEqual([{ artistId: ARTIST_ID, votesAdded: 5, phone: "254712345678" }]);
 
-  // The page behind the dialog is handed the same total the tile shows.
-  await expect(page.getByTestId("text-detail-votes")).toHaveText("1,250");
+  // The page behind the dialog shows only this fan's own counted votes — never
+  // the nominee's running total.
   await expect(page.getByTestId("text-detail-your-votes")).toContainText("+5");
+  await expect(page.getByTestId("text-detail-votes")).toHaveCount(0);
+  await expect(page.getByTestId("new-total")).toHaveCount(0);
 
-  // Other fans are voting too: the 5-second refresh must move the tile and the
-  // page tally together, without the success screen being replaced.
-  state.totalVotes = 1_337;
-  await expect(page.getByTestId("new-total")).toHaveText("1,337");
-  await expect(page.getByTestId("text-detail-votes")).toHaveText("1,337");
+  // Confirmation is the end of the polling: no live-tally refresh, so a fan
+  // staring at the success screen costs the database nothing.
+  const pollsAtLanding = state.statusPolls;
+  await page.waitForTimeout(4_000);
+  expect(state.statusPolls).toBe(pollsAtLanding);
   await expect(page.getByText("VOTE LANDED")).toBeVisible();
-  expect(state.statusPolls).toBeGreaterThan(1);
 });
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -164,7 +160,7 @@ test("a failed payment says so, grants no votes, and the fan can pay again", asy
   await page.route("**/api/megapay/status/**", async (route) => {
     state.statusPolls += 1;
     await route.fulfill({
-      json: state.recorded ? recordedResponse(5, 1_255) : { status: "failed", message: FAILED_MESSAGE },
+      json: state.recorded ? recordedResponse(5) : { status: "failed", message: FAILED_MESSAGE },
     });
   });
 
@@ -175,7 +171,6 @@ test("a failed payment says so, grants no votes, and the fan can pay again", asy
   await expect(page.getByText("VOTE LANDED")).toBeHidden();
 
   // Nothing was granted: the page behind the dialog is untouched.
-  await expect(page.getByTestId("text-detail-votes")).toBeHidden();
   await expect(page.getByTestId("text-detail-your-votes")).toBeHidden();
 
   // "You have not been charged" is only useful if the same form still works.
@@ -187,7 +182,7 @@ test("a failed payment says so, grants no votes, and the fan can pay again", asy
 
   await expect(page.getByText("VOTE LANDED")).toBeVisible();
   await expect(page.getByTestId("votes-added")).toHaveText("+5");
-  await expect(page.getByTestId("text-detail-votes")).toHaveText("1,255");
+  await expect(page.getByTestId("text-detail-your-votes")).toContainText("+5");
   expect(state.orders).toHaveLength(2);
 });
 
@@ -200,7 +195,6 @@ test("a payment the gateway closes shows the default no-charge message", async (
 
   await expect(page.getByText(DEFAULT_FAILURE_MESSAGE)).toBeVisible();
   await expect(page.getByText("VOTE LANDED")).toBeHidden();
-  await expect(page.getByTestId("text-detail-votes")).toBeHidden();
 });
 
 test("a slow first request explains the wait, then stops as soon as the prompt goes out", async ({ page }) => {
@@ -267,7 +261,7 @@ test("a poll that lands after the dialog is closed changes nothing", async ({ pa
       heldFirstPoll = true;
       markPollInFlight();
       await latePollGate;
-      await route.fulfill({ json: recordedResponse(5, 1_255) });
+      await route.fulfill({ json: recordedResponse(5) });
       return;
     }
     await route.fulfill({ json: { status: "pending" } });
@@ -287,7 +281,6 @@ test("a poll that lands after the dialog is closed changes nothing", async ({ pa
 
   // The late "recorded" must not celebrate on a page the fan already left.
   await expect(page.getByText("VOTE LANDED")).toBeHidden();
-  await expect(page.getByTestId("text-detail-votes")).toBeHidden();
   await expect(page.getByTestId("text-detail-your-votes")).toBeHidden();
   await expect(page.getByTestId("button-vote-detail")).toBeVisible();
 
@@ -302,18 +295,4 @@ test("a poll that lands after the dialog is closed changes nothing", async ({ pa
   await expect(page.getByTestId("button-pay")).toBeEnabled();
   await expect(page.getByTestId("input-voter-phone")).toHaveValue("");
   await expect(page.getByText("VOTE LANDED")).toBeHidden();
-});
-
-test("a confirmation the server cannot total shows a dash, never zero", async ({ page }) => {
-  // The status route can record the vote but fail to read the tally. Rendering
-  // that as 0 reads as "your votes vanished"; it has to stay unknown.
-  state.totalVotes = null;
-  state.recorded = true;
-
-  await startVote(page, 5, "0712345678");
-
-  await expect(page.getByText("VOTE LANDED")).toBeVisible();
-  await expect(page.getByTestId("votes-added")).toHaveText("+5");
-  await expect(page.getByTestId("new-total")).toHaveText("—");
-  await expect(page.getByTestId("text-detail-votes")).toHaveText("—");
 });

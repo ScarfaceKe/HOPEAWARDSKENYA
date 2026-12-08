@@ -112,23 +112,16 @@ export function ArtistCard({ artist }: ArtistCardProps) {
             {votingOpen ? (
               justVoted ? (
                 <div className="flex flex-col items-end gap-1.5 shrink-0">
-                  {/* Tallies stay private while voting is open, so the fan sees the
-                      total from their own confirmed payment instead of the public
-                      payload (which carries no vote counts). */}
+                  {/* Vote counts are private: the fan sees only what their own
+                      payment added, never the nominee's running total. */}
                   <div
                     className="flex items-baseline gap-1.5 px-3 py-1.5 rounded-xl bg-secondary/10 border border-secondary/30"
                     data-testid={`votes-count-${artist.id}`}
-                    title={
-                      justVoted.totalVotes != null
-                        ? `Your ${justVoted.votesAdded.toLocaleString()} vote${justVoted.votesAdded === 1 ? " is" : "s are"} in this total`
-                        : "Your votes are counted"
-                    }
+                    title="Your votes are counted"
                   >
-                    <span className="font-display text-lg text-secondary font-bold leading-none">
-                      {justVoted.totalVotes != null ? justVoted.totalVotes.toLocaleString() : "✓"}
-                    </span>
+                    <span className="font-display text-lg text-secondary font-bold leading-none">✓</span>
                     <span className="text-[10px] text-secondary/70 uppercase tracking-wide">
-                      {justVoted.totalVotes != null ? "total votes" : "votes counted"}
+                      {justVoted.votesAdded.toLocaleString()} counted
                     </span>
                   </div>
                   <button
@@ -171,10 +164,7 @@ VOTING CLOSED
                 className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-yellow-500/10 border border-yellow-500/25 shrink-0"
               >
                 <Lock className="w-3 h-3 text-yellow-500/60" />
-                <span className="font-display text-lg text-yellow-400 font-bold leading-none">
-                  {(artist.totalVotes ?? 0).toLocaleString()}
-                </span>
-                <span className="text-[10px] text-yellow-500/60 uppercase tracking-wide">votes</span>
+                <span className="text-[10px] text-yellow-500/70 uppercase tracking-wide">Voting closed</span>
               </div>
             )}
           </div>

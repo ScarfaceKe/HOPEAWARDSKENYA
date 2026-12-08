@@ -16,16 +16,12 @@ function normalizePhone(raw: string): string {
 }
 
 /**
- * The numbers the fan is owed the moment their payment is confirmed. The public
- * artist endpoints deliberately do not carry tallies, so this confirmation is
- * the only trustworthy source for the post-vote total.
- *
- * `totalVotes` is null when the server could not tell us — never render it as 0,
- * which would read as "your votes vanished".
+ * What the fan is owed the moment their payment is confirmed: how many votes
+ * their own order added. Nominee tallies are private — the public artist
+ * endpoints carry no counts, and neither does this confirmation.
  */
 export interface VoteConfirmation {
   votesAdded: number;
-  totalVotes: number | null;
 }
 
 interface VoteDialogProps {
@@ -56,18 +52,6 @@ function fireVoteConfetti() {
 }
 
 /**
- * How often the success screen re-reads the nominee's running total.
- *
- * Every refresh is a status call, and a status call is a database read (plus a
- * gateway check the first time). Five seconds while a fan stares at the screen
- * added nothing they could see — the tally moves by a vote or two — and it was
- * the single noisiest client poll in the app. Twenty seconds for three minutes
- * keeps the number live without the traffic.
- */
-const LIVE_TOTAL_REFRESH_MS = 20_000;
-const LIVE_TOTAL_MAX_MS = 3 * 60_000;
-
-/**
  * Payment-confirmation polling. Fast while the fan is likely still entering
  * their M-Pesa PIN, then slower: a forgotten prompt must not turn one order into
  * 100 status calls (each one a database read and a gateway lookup).
@@ -78,9 +62,8 @@ const POLL_FAST_ATTEMPTS = 15;
 
 function CountUp({ to, duration = 1100 }: { to: number; duration?: number }) {
   const [value, setValue] = useState(0);
-  // Where the animation currently is. A live refresh changes `to` while the
-  // success screen is open, and counting again from 0 would look like the
-  // nominee's votes were wiped — so every run starts from the shown number.
+  // Where the animation currently is, so a re-render never counts again from 0
+  // and reads as if the votes vanished.
   const shownRef = useRef(0);
 
   useEffect(() => {
@@ -124,11 +107,9 @@ export function VoteDialog({ artistId, artistName, categoryName, isOpen, onClose
   const [confirmed, setConfirmed] = useState<VoteConfirmation | null>(null);
   const [failureMessage, setFailureMessage] = useState<string>("");
   const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const liveTotalTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const liveTotalStartedAtRef = useRef(0);
-  // Async poll/refresh callbacks can resolve after the fan closes the dialog.
-  // Without this guard, a late response would flip the page behind the dialog
-  // back to the success state and start a live-total timer that nothing clears.
+  // Async poll callbacks can resolve after the fan closes the dialog. Without
+  // this guard, a late response would flip the page behind the dialog back to
+  // the success state.
   const isOpenRef = useRef(isOpen);
   useEffect(() => {
     isOpenRef.current = isOpen;
@@ -136,9 +117,6 @@ export function VoteDialog({ artistId, artistName, categoryName, isOpen, onClose
       isOpenRef.current = false;
     };
   }, [isOpen]);
-  // The total last handed to the page behind the dialog, so a refresh that
-  // changes nothing does not re-render it every few seconds.
-  const lastLiveTotalRef = useRef<number | null>(null);
   const hasFiredConfetti = useRef(false);
   // A ref, not state: two taps in the same tick both read the old `isPending`
   // and would fire two payment requests (and two M-Pesa prompts).
@@ -167,17 +145,8 @@ export function VoteDialog({ artistId, artistName, categoryName, isOpen, onClose
     return () => clearTimeout(timer);
   }, [isPending]);
 
-  const stopLiveTotal = () => {
-    if (liveTotalTimerRef.current) {
-      clearInterval(liveTotalTimerRef.current);
-      liveTotalTimerRef.current = null;
-    }
-  };
-
   useEffect(() => {
     if (!isOpen) {
-      // Stop the live tally the moment the fan leaves the success screen.
-      stopLiveTotal();
       setTimeout(() => {
         setVotes(2);
         setCustomVotes("");
@@ -187,44 +156,10 @@ export function VoteDialog({ artistId, artistName, categoryName, isOpen, onClose
         setConfirmed(null);
         setFailureMessage("");
         hasFiredConfetti.current = false;
-        lastLiveTotalRef.current = null;
         if (pollTimerRef.current) { clearTimeout(pollTimerRef.current); pollTimerRef.current = null; }
       }, 300);
     }
   }, [isOpen]);
-
-  /**
-   * Keeps the "New total" tile true while the fan is looking at it. The status
-   * route already returns the nominee's fresh database total for a recorded
-   * vote, so holding the payment reference is enough to read the live tally —
-   * the public nominee endpoints stay without vote counts.
-   */
-  const startLiveTotal = (reference: string, votesAdded: number) => {
-    stopLiveTotal();
-    liveTotalStartedAtRef.current = Date.now();
-    liveTotalTimerRef.current = setInterval(async () => {
-      if (!isOpenRef.current || Date.now() - liveTotalStartedAtRef.current > LIVE_TOTAL_MAX_MS) {
-        stopLiveTotal();
-        return;
-      }
-      try {
-        const res = await fetch(`/api/megapay/status/${reference}`, { cache: "no-store" });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!isOpenRef.current) return;
-        if (data.status !== "recorded") return;
-        const rawTotal = data.totalVotes;
-        const parsed = rawTotal === null || rawTotal === undefined || rawTotal === "" ? NaN : Number(rawTotal);
-        if (!Number.isFinite(parsed) || parsed < 0) return;
-        if (parsed === lastLiveTotalRef.current) return;
-        lastLiveTotalRef.current = parsed;
-        setConfirmed((prev) => (prev ? { ...prev, totalVotes: parsed } : prev));
-        if (onVoteSuccess) onVoteSuccess({ votesAdded, totalVotes: parsed });
-      } catch {
-        // A dropped refresh leaves the last known total on screen.
-      }
-    }, LIVE_TOTAL_REFRESH_MS);
-  };
 
   const startPolling = (reference: string, expectedVotes: number) => {
     if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
@@ -250,15 +185,10 @@ export function VoteDialog({ artistId, artistName, categoryName, isOpen, onClose
         // which the votes are genuinely on the board.
         if (data.status === "recorded" || data.status === "already_recorded" || data.status === "success") {
           const votesAdded = Number(data.votesAdded ?? data.vote?.votesAdded ?? expectedVotes);
-          const rawTotal = data.totalVotes;
-          const parsedTotal = rawTotal === null || rawTotal === undefined || rawTotal === "" ? NaN : Number(rawTotal);
-          const totalVotes = Number.isFinite(parsedTotal) && parsedTotal >= 0 ? parsedTotal : null;
-          setConfirmed({ votesAdded, totalVotes });
+          setConfirmed({ votesAdded });
           setPollingStatus("confirmed");
           sessionStorage.removeItem("pendingVote");
-          lastLiveTotalRef.current = totalVotes;
-          if (onVoteSuccess) onVoteSuccess({ votesAdded, totalVotes });
-          startLiveTotal(reference, votesAdded);
+          if (onVoteSuccess) onVoteSuccess({ votesAdded });
           if (!hasFiredConfetti.current) {
             hasFiredConfetti.current = true;
             fireVoteConfetti();
@@ -298,7 +228,6 @@ export function VoteDialog({ artistId, artistName, categoryName, isOpen, onClose
   useEffect(() => {
     return () => {
       if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
-      if (liveTotalTimerRef.current) clearInterval(liveTotalTimerRef.current);
     };
   }, []);
 
@@ -416,35 +345,18 @@ export function VoteDialog({ artistId, artistName, categoryName, isOpen, onClose
                   {categoryName || "Artist"}
                 </p>
 
-                <div className="grid grid-cols-2 gap-3 mb-4">
+                <div className="mb-4">
                   <motion.div
                     initial={{ opacity: 0, y: 14, scale: 0.92 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     transition={{ delay: 0.5, type: "spring", bounce: 0.4 }}
-                    className="rounded-2xl border border-primary/30 bg-primary/10 px-3 py-4"
+                    className="rounded-2xl border border-primary/30 bg-primary/10 px-3 py-4 text-center"
                   >
                     <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary mb-1">
                       Your vote{(confirmed?.votesAdded ?? votes) === 1 ? "" : "s"}
                     </p>
                     <p className="font-display text-3xl text-white leading-none" data-testid="votes-added">
                       +<CountUp to={confirmed?.votesAdded ?? votes} />
-                    </p>
-                  </motion.div>
-                  <motion.div
-                    initial={{ opacity: 0, y: 14, scale: 0.92 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ delay: 0.65, type: "spring", bounce: 0.4 }}
-                    className="rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-4"
-                  >
-                    <p className="flex items-center justify-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground mb-1">
-                      Total votes now
-                      <span className="inline-flex items-center gap-1 text-emerald-400" data-testid="live-total-indicator">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
-                        live
-                      </span>
-                    </p>
-                    <p className="font-display text-3xl text-accent leading-none" data-testid="new-total">
-                      {confirmed?.totalVotes != null ? <CountUp to={confirmed.totalVotes} /> : "—"}
                     </p>
                   </motion.div>
                 </div>
@@ -456,7 +368,7 @@ export function VoteDialog({ artistId, artistName, categoryName, isOpen, onClose
                   className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border bg-emerald-500/15 border-emerald-500/40 text-emerald-300 mb-6"
                 >
                   <span className="text-xs sm:text-sm font-bold tracking-wider uppercase">
-                    ✓ On the live tally
+                    ✓ Votes recorded
                   </span>
                 </motion.div>
 

@@ -25,6 +25,15 @@ export const VOTING_PUBLIC_END = new Date("2026-12-09T00:00:00+03:00").getTime()
 /** Awards date, midnight EAT at the start of the day. */
 export const AWARDS_DAY = new Date("2026-12-12T00:00:00+03:00").getTime();
 
+// Hall of Fame reveal: the winners go public at 4:00 PM EAT on awards day.
+// Until then `/api/hall-of-fame` answers "not yet" and no winner is named.
+// Vote counts are never part of that payload, before or after the reveal.
+export const HALL_OF_FAME_REVEAL = new Date("2026-12-12T16:00:00+03:00").getTime();
+
+/** Display copy for the reveal moment — safe in UI, meta tags and API payloads. */
+export const HALL_OF_FAME_REVEAL_DATE = longDate(HALL_OF_FAME_REVEAL);
+export const HALL_OF_FAME_REVEAL_TEXT = `${HALL_OF_FAME_REVEAL_DATE} (${clockTime(HALL_OF_FAME_REVEAL)} EAT)`;
+
 // The awards-night venue is not fixed yet. Every page interpolates this string,
 // so the announcement changes in one place when it is confirmed.
 export const AWARDS_VENUE = "Glorius Gospel Centre Church, Kitengela";

@@ -26,6 +26,9 @@ import {
   VOTING_OPEN_DATE,
   VOTING_OPEN_KEY_DATE,
   VOTING_OPEN_TIMELINE,
+  AWARDS_DAY,
+  HALL_OF_FAME_REVEAL,
+  HALL_OF_FAME_REVEAL_TEXT,
 } from "../shared/dates";
 
 const MINUTE = 60_000;
@@ -48,6 +51,14 @@ test("the public close is midnight EAT at the end of 8 December", () => {
     Date.parse("2026-12-09T00:00:00+03:00"),
     "8 Dec at midnight is 00:00 on 9 Dec, not 00:00 on the 8th",
   );
+});
+
+test("the Hall of Fame reveals at 4:00 PM EAT on awards day", () => {
+  const { hour, minute } = eatClock(HALL_OF_FAME_REVEAL);
+  assert.equal(hour, 16, "the reveal is 4:00 PM in Nairobi");
+  assert.equal(minute, 0);
+  assert.equal(HALL_OF_FAME_REVEAL - AWARDS_DAY, 16 * 60 * MINUTE, "the reveal is on awards day, 16 hours in");
+  assert.match(HALL_OF_FAME_REVEAL_TEXT, /\(4:00 PM EAT\)$/, "the public label must show the reveal time");
 });
 
 test("the enforced close is exactly 15 minutes after the public close", () => {

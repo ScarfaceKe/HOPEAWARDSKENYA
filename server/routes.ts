@@ -14,7 +14,7 @@ import {
 } from "./job-runner";
 import { apiCache, imgCache, TTL_API, TTL_IMG } from "./cache";
 import { api } from "@shared/routes";
-import { VOTING_OPEN_DATE } from "@shared/dates";
+import { HALL_OF_FAME_REVEAL, VOTING_OPEN_DATE } from "@shared/dates";
 import { insertRequestSchema, CATEGORIES, type ArtistResponse, type AwardCategoryOption, type PendingPayment, type NomineeNotification } from "@shared/schema";
 import { DISCOVERY_TAGS, categoriesWithTag, type DiscoveryTagId } from "@shared/categoryContent";
 import {
@@ -513,6 +513,42 @@ export async function registerRoutes(
     const payload = { total: await storage.getTotalVotesCast() };
     apiCache.set("stats:total-votes", payload, TTL_API);
     res.set("Cache-Control", "public, max-age=30");
+    res.json(payload);
+  });
+
+  /**
+   * Hall of Fame winners, sealed until the reveal moment.
+   *
+   * The reveal time is checked before storage, so before the reveal the route
+   * answers "not yet" without touching Postgres. After it, the winner of each
+   * category is the nominee with the highest ranking tally — and that tally is
+   * never sent. The public may see who won, never by how many votes. Admins
+   * keep their counts in the admin panel, which reads the unfiltered rows.
+   */
+  app.get("/api/hall-of-fame", async (_req, res) => {
+    if (Date.now() < HALL_OF_FAME_REVEAL) {
+      res.set("Cache-Control", "no-store");
+      return res.json({ revealed: false, revealAt: HALL_OF_FAME_REVEAL });
+    }
+
+    const cached = apiCache.get<any>("hall-of-fame");
+    if (cached) {
+      res.set("Cache-Control", "public, max-age=60");
+      return res.json(cached);
+    }
+
+    const best = new Map<string, ArtistResponse>();
+    for (const artist of await storage.getArtists()) {
+      if (artist.totalVotes <= 0) continue;
+      const current = best.get(artist.category);
+      if (!current || artist.totalVotes > current.totalVotes) best.set(artist.category, artist);
+    }
+    const winners = Array.from(best.values()).map(
+      ({ totalVotes: _v, posterReady: _pr, ...rest }) => rest,
+    );
+    const payload = { revealed: true, revealAt: HALL_OF_FAME_REVEAL, winners };
+    apiCache.set("hall-of-fame", payload, TTL_API);
+    res.set("Cache-Control", "public, max-age=60");
     res.json(payload);
   });
 
@@ -1477,12 +1513,12 @@ export async function registerRoutes(
     try {
       const existing = await storage.getVoteByReference(reference);
       if (existing) {
-        const existingArtist = await storage.getArtist(existing.artistId);
+        // Vote counts stay private: this route confirms the fan's own order and
+        // never reports the nominee's tally.
         return res.json({
           status: "recorded",
           vote: existing,
           votesAdded: existing.votesAdded,
-          totalVotes: existingArtist?.totalVotes ?? 0,
         });
       }
 
@@ -1531,7 +1567,6 @@ export async function registerRoutes(
           reconciled: true,
           vote: credited.vote,
           votesAdded: credited.vote.votesAdded,
-          totalVotes: credited.totalVotes,
         });
       }
 

@@ -8,7 +8,7 @@ import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import express from "express";
-import { VOTING_START } from "../shared/dates";
+import { HALL_OF_FAME_REVEAL, VOTING_START } from "../shared/dates";
 import { MAX_MANUAL_VOTES_PER_ADDITION } from "../shared/site";
 import { getRecentAlerts } from "../server/alerts";
 import { enrollmentSecret, generateTotp } from "../server/totp";
@@ -171,6 +171,18 @@ test("SOCIAL: the poster-only filter and per-nominee poster flag reject bad inpu
     body: JSON.stringify({ posterReady: "yes" }),
   });
   assert.equal(artistFlag.status, 400);
+});
+
+test("HALL OF FAME: winners stay sealed until the reveal and no tally is ever sent", async () => {
+  // The reveal is decided before storage, so this answers with the database
+  // down — proof that a sealed page cannot leak a winner through a query.
+  const res = await get("/api/hall-of-fame");
+  assert.equal(res.status, 200);
+  const body = (await res.json()) as { revealed: boolean; revealAt: number; winners?: unknown };
+  assert.equal(body.revealed, false);
+  assert.equal(body.revealAt, HALL_OF_FAME_REVEAL);
+  assert.equal(body.winners, undefined, "no winner may be named before the reveal");
+  assert.doesNotMatch(JSON.stringify(body), /totalVotes|total_votes|tally/, "vote counts are never public");
 });
 
 test("MANUAL VOTES: the switch is admin-only, validated, and must be on before an addition", async () => {
