@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  SOCIAL_INTERVAL_MS,
-  SOCIAL_PLATFORMS,
-  socialIdempotencyKey,
-  summarizeSocialPublish,
-} from "../server/social";
+
+// `server/social` imports `server/db`, which refuses to load without a
+// connection string and calls process.exit(1). None of these cases touch the
+// database, so point it at a closed port (the same trick tests/routes.test.ts
+// uses) and only then load the module. A static import would run first.
+process.env.DATABASE_URL ??= "postgres://user:pass@127.0.0.1:1/not-a-database";
+
+const { SOCIAL_INTERVAL_MS, SOCIAL_PLATFORMS, socialIdempotencyKey, summarizeSocialPublish } =
+  await import("../server/social");
 
 test("a mixed platform result is reported as partial, never published", () => {
   const summary = summarizeSocialPublish("published", [

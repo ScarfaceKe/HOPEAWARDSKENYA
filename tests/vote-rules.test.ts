@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  MAX_IP_INITS_PER_WINDOW,
   OUTSTANDING_PROMPT_MS,
   VoteVelocityGuard,
   maskPhone,
@@ -209,17 +210,28 @@ test("blocks an implausible burst from one connection", () => {
   const guard = new VoteVelocityGuard();
   const t0 = 1_700_000_000_000;
   let blockedAt = -1;
-  for (let i = 0; i < 45; i++) {
+  let blockedStatus = 0;
+  // The per-connection backstop is MAX_IP_INITS_PER_WINDOW orders in the
+  // window, high on purpose so a hall full of fans on one hotspot still votes.
+  // One second apart keeps every attempt inside the 10-minute window, so the
+  // order after the limit is the one that must be refused.
+  for (let i = 0; i <= MAX_IP_INITS_PER_WINDOW; i++) {
     const result = guard.check(
       { phone: `25470001${String(1000 + i)}`, ip: "9.9.9.9", artistId: 1, votesAdded: 1, amountKes: 10 },
-      t0 + i * 100,
+      t0 + i * 1_000,
     );
     if (!result.allowed) {
       blockedAt = i;
+      blockedStatus = result.status;
       break;
     }
   }
-  assert.ok(blockedAt > 0 && blockedAt <= 40, `expected a block within 40 attempts, got ${blockedAt}`);
+  assert.equal(
+    blockedAt,
+    MAX_IP_INITS_PER_WINDOW,
+    `the order past the ${MAX_IP_INITS_PER_WINDOW}-order limit must be blocked (blocked at ${blockedAt})`,
+  );
+  assert.equal(blockedStatus, 429);
 });
 
 test("many numbers from one IP raises a critical alert without blocking", () => {
