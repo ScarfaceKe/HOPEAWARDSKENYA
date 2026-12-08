@@ -6,6 +6,7 @@ import { ArrowLeft, Trophy, Loader2, CheckCircle2 } from "lucide-react";
 import { useCategories } from "@/hooks/use-categories";
 import { categorySummary } from "@shared/categoryContent";
 import { useVotingStatus } from "@/hooks/use-voting-status";
+import { AWARDS_DATE } from "@shared/dates";
 import { useEffect, useState, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
 import confetti from "canvas-confetti";
@@ -47,7 +48,7 @@ function fireConfetti() {
 export default function CategoryPage() {
   const [, params] = useRoute("/category/:categoryId");
   const categoryId = params?.categoryId || "";
-  const { votingPre } = useVotingStatus();
+  const { votingPre, votingClosed } = useVotingStatus();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
   const [verifying, setVerifying] = useState(false);
@@ -228,6 +229,17 @@ export default function CategoryPage() {
                 data-testid="text-category-intro"
               >
                 {categorySummaryText}
+              </p>
+            )}
+
+            {/* After the close, the card badge and this line both say the same
+                thing: counts are private until the event. */}
+            {votingClosed && (
+              <p
+                className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-yellow-500/10 border border-yellow-500/25 text-yellow-300/90 text-xs font-semibold"
+                data-testid="text-votes-announced"
+              >
+                Vote counts are private. The winners are announced on Saturday, {AWARDS_DATE}, at the event.
               </p>
             )}
           </motion.div>

@@ -161,10 +161,13 @@ VOTING CLOSED
             ) : (
               <div
                 data-testid={`votes-count-${artist.id}`}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-yellow-500/10 border border-yellow-500/25 shrink-0"
+                title="Vote counts are private. The winners are announced on Saturday, 12 December, at the event."
+                className="flex items-center gap-2 px-3 py-2 rounded-xl bg-yellow-500/10 border border-yellow-500/25 shrink-0"
               >
-                <Lock className="w-3 h-3 text-yellow-500/60" />
-                <span className="text-[10px] text-yellow-500/70 uppercase tracking-wide">Voting closed</span>
+                <Lock className="w-3 h-3 text-yellow-500/60 shrink-0" />
+                <span className="text-[10px] text-yellow-500/70 uppercase tracking-wide leading-tight">
+                  Votes announced<br />Sat 12 Dec, at the event
+                </span>
               </div>
             )}
           </div>
