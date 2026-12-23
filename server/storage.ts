@@ -23,6 +23,7 @@ import {
 } from "@shared/schema";
 import { eq, and, sql, lt, gte, desc, asc, ne, isNotNull } from "drizzle-orm";
 import { VOTING_START, VOTING_END } from "@shared/dates";
+import type { SiteVersion } from "@shared/edition";
 import { paymentRecoveryJob } from "./job-runner";
 
 // Re-exported so existing server imports (`import { CATEGORY_CAP } from "./storage"`)
@@ -32,10 +33,10 @@ export { CATEGORY_CAP };
 export { VOTING_START, VOTING_END };
 
 export interface IStorage {
-  /** Every award category, in display order. The table is the live list. */
-  listCategories(): Promise<AwardCategory[]>;
+  /** Award categories in display order; pass an edition to scope to Version A or B. */
+  listCategories(version?: SiteVersion): Promise<AwardCategory[]>;
   getCategory(id: string): Promise<AwardCategory | undefined>;
-  createCategory(input: { id: string; name: string; group: string }): Promise<AwardCategory>;
+  createCategory(input: { id: string; name: string; group: string; version?: SiteVersion }): Promise<AwardCategory>;
   deleteCategory(id: string): Promise<void>;
   /** Nominees and nominations still pointing at a category, used to block deletes. */
   countNomineesInCategory(id: string): Promise<{ artists: number; requests: number }>;
@@ -137,11 +138,10 @@ export interface AdminActionInput {
 }
 
 export class DatabaseStorage implements IStorage {
-  async listCategories(): Promise<AwardCategory[]> {
-    return await db
-      .select()
-      .from(categories)
-      .orderBy(asc(categories.displayOrder), asc(categories.name));
+  async listCategories(version?: SiteVersion): Promise<AwardCategory[]> {
+    const query = db.select().from(categories);
+    const scoped = version ? query.where(eq(categories.version, version)) : query;
+    return await scoped.orderBy(asc(categories.displayOrder), asc(categories.name));
   }
 
   async getCategory(id: string): Promise<AwardCategory | undefined> {
@@ -149,13 +149,17 @@ export class DatabaseStorage implements IStorage {
     return row;
   }
 
-  async createCategory(input: { id: string; name: string; group: string }): Promise<AwardCategory> {
+  async createCategory(input: { id: string; name: string; group: string; version?: SiteVersion }): Promise<AwardCategory> {
     const [{ nextOrder }] = await db
       .select({ nextOrder: sql<number>`COALESCE(MAX(${categories.displayOrder}), -1) + 1` })
       .from(categories);
     const [row] = await db
       .insert(categories)
-      .values({ ...input, displayOrder: Number(nextOrder) || 0 })
+      .values({
+        ...input,
+        version: input.version ?? "A",
+        displayOrder: Number(nextOrder) || 0,
+      })
       .returning();
     return row;
   }
@@ -377,9 +381,18 @@ export class DatabaseStorage implements IStorage {
     return updated;
   }
 
-  async getTotalVotesCast(): Promise<number> {
+  async getTotalVotesCast(version?: SiteVersion): Promise<number> {
     // The official total is the paid ledger, never the cached tally. Manual
     // admin adjustments are audit-only and must not appear here.
+    if (version) {
+      const result = await db
+        .select({ total: sql<number>`COALESCE(SUM(${votes.votesAdded}), 0)` })
+        .from(votes)
+        .innerJoin(artists, eq(votes.artistId, artists.id))
+        .innerJoin(categories, eq(artists.category, categories.id))
+        .where(eq(categories.version, version));
+      return Number(result[0]?.total ?? 0);
+    }
     const result = await db
       .select({ total: sql<number>`COALESCE(SUM(${votes.votesAdded}), 0)` })
       .from(votes)
@@ -387,7 +400,22 @@ export class DatabaseStorage implements IStorage {
     return Number(result[0]?.total ?? 0);
   }
 
-  async getTotalRevenue(): Promise<{ paidVotes: number; revenueKes: number }> {
+  async getTotalRevenue(version?: SiteVersion): Promise<{ paidVotes: number; revenueKes: number }> {
+    if (version) {
+      const result = await db
+        .select({
+          paidVotes: sql<number>`COALESCE(SUM(${votes.votesAdded}), 0)`,
+          revenueKes: sql<number>`COALESCE(SUM(${votes.amountKes}), 0)`,
+        })
+        .from(votes)
+        .innerJoin(artists, eq(votes.artistId, artists.id))
+        .innerJoin(categories, eq(artists.category, categories.id))
+        .where(eq(categories.version, version));
+      return {
+        paidVotes: Number(result[0]?.paidVotes ?? 0),
+        revenueKes: Number(result[0]?.revenueKes ?? 0),
+      };
+    }
     const result = await db.select({
       paidVotes: sql<number>`COALESCE(SUM(${votes.votesAdded}), 0)`,
       revenueKes: sql<number>`COALESCE(SUM(${votes.amountKes}), 0)`,

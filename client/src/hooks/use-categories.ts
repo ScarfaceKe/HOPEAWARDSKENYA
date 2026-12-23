@@ -1,13 +1,15 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CATEGORIES, type AwardCategoryOption } from "@shared/schema";
+import { CATEGORIES, CATEGORIES_B, type AwardCategoryOption } from "@shared/schema";
+import { useSiteVersion } from "@/hooks/use-site-version";
 
 /**
  * The built-in list, shaped like the API response. It is what the first paint
  * renders while the live list is in flight, and what the site falls back to if
  * the API cannot be reached, so nothing regresses on a slow or offline load.
  */
-const SEED: AwardCategoryOption[] = CATEGORIES.map(({ id, name, group }) => ({ id, name, group }));
+const SEED_A: AwardCategoryOption[] = CATEGORIES.map(({ id, name, group }) => ({ id, name, group }));
+const SEED_B: AwardCategoryOption[] = CATEGORIES_B.map(({ id, name, group }) => ({ id, name, group }));
 
 /**
  * The award categories, including any an admin added in the panel.
@@ -16,8 +18,10 @@ const SEED: AwardCategoryOption[] = CATEGORIES.map(({ id, name, group }) => ({ i
  * category added at 9pm has to be nominable at 9:01pm without a redeploy.
  */
 export function useCategories() {
+  const { isVersionB } = useSiteVersion();
+  const SEED = isVersionB ? SEED_B : SEED_A;
   const query = useQuery<AwardCategoryOption[]>({
-    queryKey: ["/api/categories"],
+    queryKey: ["/api/categories", isVersionB ? "B" : "A"],
     queryFn: async () => {
       const res = await fetch("/api/categories", { credentials: "include" });
       if (!res.ok) throw new Error("Failed to load categories");

@@ -2,7 +2,9 @@ import { Link } from "wouter";
 import { Trophy, Send, Vote, Users, MapPin, Music2, HeartHandshake } from "lucide-react";
 import { LegalLayout } from "@/components/LegalLayout";
 import { useCategories } from "@/hooks/use-categories";
+import { useVotingStatus } from "@/hooks/use-voting-status";
 import { VOTING_OPEN_TEXT, VOTING_CLOSE_TEXT, AWARDS_VENUE, AWARDS_DATE, AWARDS_START_TIME } from "@shared/dates";
+import { VERSION_B_EDITION, VOTING_SOON_TEXT } from "@shared/edition";
 import {
   EDITION,
   SUPPORT_PHONE_DISPLAY,
@@ -35,16 +37,22 @@ const GROUP_NOTES: { group: string; note: string }[] = [
   { group: "Special Music", note: "Worship, gospel, urban, rap, songwriters, guitarists, pianists, junior artists." },
   { group: "Regional & Cultural", note: "Kamba, Kikuyu, Kalenjin, Maa, Swahili, Benga and the Nairobi, Coast, Central, Western and Eastern regions." },
   { group: "Special Recognition", note: "Legends, hype men, event planners, digital evangelists and charity groups." },
+  { group: "Genre Awards", note: "Hip hop, afrobeat, R&B/soul, gengetone/arbantone, Ohangla and upcoming/teen artists." },
+  { group: "Craft & Production", note: "Music video, producers, songwriters and DJs." },
+  { group: "Instrumentalists", note: "Guitarists — lead, bass and acoustic." },
+  { group: "Performance & Groups", note: "Bands, groups and dance/choreography." },
 ];
 
 export default function About() {
   const { categories } = useCategories();
+  const { isVersionB } = useVotingStatus();
   const groupCount = new Set(categories.map((c) => c.group)).size;
+  const editionLabel = isVersionB ? `${VERSION_B_EDITION} · Kenya` : `${EDITION} · 2026 · Nairobi, Kenya`;
 
   return (
     <LegalLayout
       icon="sparkle"
-      eyebrow={`${EDITION} · 2026 · Nairobi, Kenya`}
+      eyebrow={editionLabel}
       title="ABOUT HOPE AWARDS"
       highlight="KENYA"
       sections={SECTIONS}
@@ -62,7 +70,7 @@ export default function About() {
         {[
           { value: `${categories.length}`, label: "Categories", sub: `across ${groupCount} groups` },
           { value: "10 KES", label: "Per vote", sub: "paid by M-Pesa" },
-          { value: "3rd", label: "Edition", sub: "2026 season" },
+          { value: isVersionB ? "4th" : "3rd", label: "Edition", sub: isVersionB ? "new season" : "2026 season" },
           { value: "9", label: "Nominee spots", sub: "per category" },
         ].map((stat) => (
           <div key={stat.label} className="bg-white/[0.03] border border-white/10 rounded-2xl px-4 py-4 text-center">
@@ -87,9 +95,18 @@ export default function About() {
           photo, their category and a share link they can push to WhatsApp, TikTok and their own crowd.
         </p>
         <p>
-          The {EDITION} is the third season. Voting opens <strong>{VOTING_OPEN_TEXT}</strong> and closes{" "}
-          <strong>{VOTING_CLOSE_TEXT}</strong>, after which the votes are locked, the winners are confirmed and the
-          results are announced live on the awards date.
+          {isVersionB ? (
+            <>
+              This is the {VERSION_B_EDITION} — a new awards edition for Kenyan artists across every music genre.
+              Nominations are open now, and voting starts soon. {VOTING_SOON_TEXT}
+            </>
+          ) : (
+            <>
+              The {EDITION} is the third season. Voting opens <strong>{VOTING_OPEN_TEXT}</strong> and closes{" "}
+              <strong>{VOTING_CLOSE_TEXT}</strong>, after which the votes are locked, the winners are confirmed and the
+              results are announced live on the awards date.
+            </>
+          )}
         </p>
       </section>
 
@@ -133,12 +150,12 @@ export default function About() {
       <section id="categories" className="scroll-mt-28">
         <h2>{categories.length} categories, {groupCount} groups</h2>
         <p>
-          The {EDITION} runs <strong>{categories.length} award categories</strong>, organised into{" "}
+          The {isVersionB ? VERSION_B_EDITION : EDITION} runs <strong>{categories.length} award categories</strong>, organised into{" "}
           {groupCount} groups so fans can find their corner of the industry quickly. Song and artist categories stay
           separate on purpose: a song award goes to the record, an artist award goes to the person.
         </p>
         <div className="not-prose space-y-3 my-6">
-          {GROUP_NOTES.map((item, index) => (
+          {GROUP_NOTES.filter((item) => categories.some((c) => c.group === item.group)).map((item, index) => (
             <div key={item.group} className="flex gap-4 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
               <span className="font-display text-lg text-primary/70 leading-none pt-0.5">
                 {String(index + 1).padStart(2, "0")}
@@ -188,16 +205,24 @@ export default function About() {
             their own public page.
           </li>
           <li>
-            <strong>Voting opens.</strong> Voting runs from <strong>{VOTING_OPEN_TEXT}</strong> to{" "}
-            <strong>{VOTING_CLOSE_TEXT}</strong>. Every fan vote is a paid M-Pesa vote of {VOTE_PRICE_KES} KES.
+            <strong>Voting opens.</strong>{" "}
+            {isVersionB ? (
+              <>Voting starts soon — votes will be paid for through the same M-Pesa channels, at {VOTE_PRICE_KES} KES per vote.</>
+            ) : (
+              <>Voting runs from <strong>{VOTING_OPEN_TEXT}</strong> to <strong>{VOTING_CLOSE_TEXT}</strong>. Every fan vote is a paid M-Pesa vote of {VOTE_PRICE_KES} KES.</>
+            )}
           </li>
           <li>
             <strong>Votes decide.</strong> When the voting window closes the counted votes are locked and each category is
             won by the nominee with the most verified votes.
           </li>
           <li>
-            <strong>Awards date.</strong> Winners are announced live at {AWARDS_VENUE} on {AWARDS_DATE} — and
-            the winners are archived permanently on the <Link href="/hall-of-fame">Hall of Fame</Link>.
+            <strong>Awards date.</strong>{" "}
+            {isVersionB ? (
+              <>The awards date and venue will be announced soon. Winners will be archived permanently on the <Link href="/hall-of-fame">Hall of Fame</Link>.</>
+            ) : (
+              <>Winners are announced live at {AWARDS_VENUE} on {AWARDS_DATE} — and the winners are archived permanently on the <Link href="/hall-of-fame">Hall of Fame</Link>.</>
+            )}
           </li>
         </ol>
         <p>
@@ -262,11 +287,18 @@ export default function About() {
 
       <section id="awards-night" className="scroll-mt-28">
         <h2>Awards date</h2>
-        <p>
-          The {EDITION} awards gala takes place on <strong>{AWARDS_DATE}</strong>, at {AWARDS_VENUE}, starting at{" "}
-          <strong>{AWARDS_START_TIME}</strong>. Access details are confirmed on this site and on our social pages
-          closer to the day.
-        </p>
+        {isVersionB ? (
+          <p>
+            The {VERSION_B_EDITION} awards date and venue will be announced soon. Voting starts soon, and every vote will
+            be paid for through the same M-Pesa channels.
+          </p>
+        ) : (
+          <p>
+            The {EDITION} awards gala takes place on <strong>{AWARDS_DATE}</strong>, at {AWARDS_VENUE}, starting at{" "}
+            <strong>{AWARDS_START_TIME}</strong>. Access details are confirmed on this site and on our social pages
+            closer to the day.
+          </p>
+        )}
         <p>
           Winners are called up by category, receive the trophy on stage, and are photographed, filmed and archived on the{" "}
           <Link href="/hall-of-fame">Hall of Fame</Link>. Journalists, bloggers and creators covering the night are
@@ -341,7 +373,8 @@ export default function About() {
             category
           </li>
           <li>
-            <MapPin className="inline w-4 h-4 text-primary" /> Awards date at {AWARDS_VENUE} · {AWARDS_DATE} · {AWARDS_START_TIME}
+            <MapPin className="inline w-4 h-4 text-primary" />{" "}
+            {isVersionB ? "Awards date and venue to be announced soon" : `Awards date at ${AWARDS_VENUE} · ${AWARDS_DATE} · ${AWARDS_START_TIME}`}
           </li>
           <li>
             <HeartHandshake className="inline w-4 h-4 text-primary" /> Run by Hope Awards Kenya in Nairobi, for creatives

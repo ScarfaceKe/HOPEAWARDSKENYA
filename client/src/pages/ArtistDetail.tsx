@@ -16,7 +16,7 @@ export default function ArtistDetail() {
   const { data: artist, isLoading } = useArtist(id);
   const [isVoteOpen, setIsVoteOpen] = useState(false);
   const [justVoted, setJustVoted] = useState<VoteConfirmation | null>(null);
-  const { votingOpen, votingPre, votingClosed } = useVotingStatus();
+  const { votingOpen, votingPre, votingClosed, isVersionB } = useVotingStatus();
   const { categoryName: nameOfCategory } = useCategories();
 
   if (isLoading) {
@@ -167,7 +167,7 @@ export default function ArtistDetail() {
               ) : votingPre ? (
                 <div className="w-full py-5 bg-white/5 border border-white/10 text-muted-foreground rounded-xl font-display text-lg tracking-widest mb-4 flex items-center justify-center gap-3 cursor-not-allowed">
                   <Lock className="w-5 h-5" />
-VOTING CLOSED
+{isVersionB ? "VOTING STARTS SOON" : "VOTING CLOSED"}
                 </div>
               ) : null}
 

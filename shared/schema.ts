@@ -1,6 +1,7 @@
 import { pgTable, text, serial, integer, timestamp, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import type { SiteVersion } from "./edition";
 
 export const CATEGORIES = [
   { id: "kamba-male-artist", name: "Kamba Male Artist of the Year 2026", group: "Main Awards" },
@@ -84,6 +85,44 @@ export const CATEGORIES = [
 ] as const;
 
 /**
+ * Version B (non-gospel / secular music awards) categories. The admin panel can
+ * add more at runtime; these are the seeded starting list. Ids are unique
+ * across both versions because artists and nominations store the category id.
+ */
+export const CATEGORIES_B = [
+  { id: "artist-of-the-year", name: "Artist Of The Year", group: "Main Awards" },
+  { id: "song-of-the-year", name: "Song Of The Year", group: "Main Awards" },
+  { id: "album-ep-of-the-year", name: "Album / EP Of The Year", group: "Main Awards" },
+  { id: "best-male-artist", name: "Best Male Artist", group: "Main Awards" },
+  { id: "best-female-artist", name: "Best Female Artist", group: "Main Awards" },
+  { id: "best-new-artist", name: "Best New Artist", group: "Main Awards" },
+  { id: "best-collaboration", name: "Best Collaboration", group: "Main Awards" },
+  { id: "best-live-performer", name: "Best Live Performer", group: "Main Awards" },
+  { id: "most-viral-song", name: "Most Viral Song", group: "Main Awards" },
+  { id: "best-fan-base", name: "Best Fan Base", group: "Main Awards" },
+  { id: "best-hip-hop-artist", name: "Best Hip Hop Artist", group: "Genre Awards" },
+  { id: "best-afrobeat-artist", name: "Best Afrobeat Artist", group: "Genre Awards" },
+  { id: "best-rnb-soul-artist", name: "Best R&B / Soul Artist", group: "Genre Awards" },
+  { id: "best-gengetone-arbantone-artist", name: "Best Gengetone / Arbantone Artist", group: "Genre Awards" },
+  { id: "best-ohangla-artist", name: "Best Ohangla Artist", group: "Genre Awards" },
+  { id: "best-ohangla-song", name: "Best Ohangla Song", group: "Genre Awards" },
+  { id: "best-upcoming-teen-artist", name: "Best Upcoming / Teen Artist", group: "Genre Awards" },
+  { id: "best-music-video", name: "Best Music Video", group: "Craft & Production" },
+  { id: "best-producer", name: "Best Producer", group: "Craft & Production" },
+  { id: "best-songwriter", name: "Best Songwriter", group: "Craft & Production" },
+  { id: "best-dj", name: "Best DJ", group: "Craft & Production" },
+  // "best-guitarist" already belongs to Version A's live category, so this
+  // one carries a -b suffix to keep every category id unique.
+  { id: "best-guitarist-b", name: "Best Guitarist", group: "Instrumentalists" },
+  { id: "best-lead-guitarist", name: "Best Lead Guitarist", group: "Instrumentalists" },
+  { id: "best-bass-guitarist", name: "Best Bass Guitarist", group: "Instrumentalists" },
+  { id: "best-acoustic-guitarist", name: "Best Acoustic Guitarist", group: "Instrumentalists" },
+  { id: "best-group-band", name: "Best Group / Band", group: "Performance & Groups" },
+  { id: "best-dance-choreography", name: "Best Dance / Choreography", group: "Performance & Groups" },
+  { id: "lifetime-achievement-award", name: "Lifetime Achievement Award", group: "Special Recognition" },
+] as const;
+
+/**
  * Maximum number of approved nominees published in a single category.
  * Lives in `shared` so the nomination API, the admin panel and the
  * client-facing legal pages all quote the same limit.
@@ -104,6 +143,8 @@ export const categories = pgTable("categories", {
   name: text("name").notNull(),
   /** Award group shown as a section heading, e.g. "Main Awards". */
   group: text("group_name").notNull(),
+  /** Which site edition owns this category: "A" (current) or "B" (non-gospel awards). */
+  version: text("version").notNull().default("A").$type<SiteVersion>(),
   displayOrder: integer("display_order").notNull().default(0),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });

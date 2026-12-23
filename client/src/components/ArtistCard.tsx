@@ -15,12 +15,16 @@ export function ArtistCard({ artist }: ArtistCardProps) {
   const [isVoteOpen, setIsVoteOpen] = useState(false);
   const [justVoted, setJustVoted] = useState<VoteConfirmation | null>(null);
   const [copied, setCopied] = useState(false);
-  const { votingOpen, votingPre } = useVotingStatus();
+  const { votingOpen, votingPre, isVersionB } = useVotingStatus();
   const { getCategory } = useCategories();
 
   const artistUrl = `${window.location.origin}/artist/${artist.id}`;
   const fullCategoryName = getCategory(artist.category)?.name || "";
-  const waShareMsg = encodeURIComponent(`🎵 Vote for ${artist.name} - ${fullCategoryName} at Hope Awards Kenya 2026!\n\n👉 ${artistUrl}\n\n1 Vote = 10 KES via M-Pesa. Awards date ${AWARDS_DATE_TIME}. #HopeAwardsKenya`);
+  const waShareMsg = encodeURIComponent(
+    isVersionB
+      ? `🎵 Support ${artist.name} - ${fullCategoryName} at Hope Awards Kenya!\n\n👉 ${artistUrl}\n\nVoting starts soon — 1 vote = 10 KES via M-Pesa. #HopeAwardsKenya`
+      : `🎵 Vote for ${artist.name} - ${fullCategoryName} at Hope Awards Kenya 2026!\n\n👉 ${artistUrl}\n\n1 Vote = 10 KES via M-Pesa. Awards date ${AWARDS_DATE_TIME}. #HopeAwardsKenya`
+  );
 
   const handleShare = async () => {
     if (navigator.share) {
@@ -156,7 +160,7 @@ export function ArtistCard({ artist }: ArtistCardProps) {
                 className="px-4 py-3 bg-white/5 border border-white/10 text-muted-foreground rounded-xl font-display text-sm tracking-wider flex items-center gap-2 cursor-not-allowed shrink-0"
               >
                 <Lock className="w-3 h-3" />
-VOTING CLOSED
+{isVersionB ? "VOTING STARTS SOON" : "VOTING CLOSED"}
               </div>
             ) : (
               <div

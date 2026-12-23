@@ -7,6 +7,7 @@ import type { ArtistResponse } from "@shared/routes";
 import { DISCOVERY_TAGS } from "@shared/categoryContent";
 import { ArtistCard } from "@/components/ArtistCard";
 import { useCategories } from "@/hooks/use-categories";
+import { useVotingStatus } from "@/hooks/use-voting-status";
 
 type DiscoverArtist = ArtistResponse & {
   categoryName: string;
@@ -38,6 +39,7 @@ async function fetchDiscover(params: URLSearchParams): Promise<DiscoverResponse>
 
 export default function Discover() {
   const { categories } = useCategories();
+  const { isVersionB } = useVotingStatus();
   const groups = Array.from(new Set(categories.map((c) => c.group)));
   const search = useSearch();
   const initial = useMemo(() => new URLSearchParams(search), [search]);
@@ -106,8 +108,9 @@ export default function Discover() {
               Who are you backing?
             </h1>
             <p className="text-muted-foreground text-lg mt-4 max-w-2xl">
-              Search {categories.length} categories by name, genre or award, or filter by region and language —
-              then vote for your favourite in a few taps.
+              {isVersionB
+                ? `Search ${categories.length} categories by name, genre or award. Nominations are open now, and voting starts soon.`
+                : `Search ${categories.length} categories by name, genre or award, or filter by region and language — then vote for your favourite in a few taps.`}
             </p>
           </motion.div>
 

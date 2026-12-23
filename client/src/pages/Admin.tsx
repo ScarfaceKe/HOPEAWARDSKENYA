@@ -9,6 +9,8 @@ import { MAX_MANUAL_VOTES_PER_ADDITION, USSD_SHORTCODE, ussdNomineeCode } from "
 import { formatPairingCode, pairingCodeSecondsLeft } from "@shared/pairing";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest, csrfFetch } from "@/lib/queryClient";
+import { useSiteVersion } from "@/hooks/use-site-version";
+import { SITE_VERSION_LABELS } from "@shared/edition";
 import { Switch } from "@/components/ui/switch";
 import { useCategories } from "@/hooks/use-categories";
 import { setCsrfToken, csrfHeaders, getCsrfToken } from "@/lib/csrf";
@@ -230,6 +232,7 @@ export default function Admin() {
   // Live category list: includes every category an admin has added, and feeds
   // the nomination dropdowns, the filters and the category manager below.
   const { categories, categoryName } = useCategories();
+  const { version: siteVersion } = useSiteVersion();
 
   const [isAuthed, setIsAuthed] = useState(false);
   const [checking, setChecking] = useState(true);
@@ -494,6 +497,35 @@ export default function Admin() {
     },
     onError: (err: any) => {
       toast({ title: "Could not start WhatsApp", description: err?.message || "Try again.", variant: "destructive" });
+    },
+  });
+
+  // ── Site edition switch (Version A ↔ Version B) ──
+  // One click flips the public site between the current awards (A) and the
+  // non-gospel music awards edition (B). Categories, nominees, nominations and
+  // every public page follow the active edition.
+  const switchSiteVersionMutation = useMutation({
+    mutationFn: async (version: "A" | "B") => {
+      const res = await apiRequest("POST", "/api/admin/site-version", { version });
+      return (await res.json()) as { version: "A" | "B" };
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries();
+      toast({
+        title: data.version === "B" ? "SITE SWITCHED TO VERSION B" : "SITE SWITCHED TO VERSION A",
+        description:
+          data.version === "B"
+            ? "The public site now shows the non-gospel music awards: voting starts soon, nominations open."
+            : "The public site is back on the current edition.",
+        className: "bg-secondary/90 text-black border-none font-display",
+      });
+    },
+    onError: (err: any) => {
+      toast({
+        title: "Could not switch the site edition",
+        description: err?.message || "Try again.",
+        variant: "destructive",
+      });
     },
   });
 
@@ -1153,6 +1185,49 @@ export default function Admin() {
             Codes are listed in the <strong className="text-white">VOTES</strong> tab and on each nominee's public page.
             USSD payments credit the <strong className="text-white">same vote totals</strong> as the website — there is no separate counter.
           </p>
+        </div>
+
+        {/* Site edition switch: Version A (current awards) ↔ Version B (non-gospel music awards). */}
+        <div
+          data-testid="admin-site-version"
+          className="mb-6 rounded-2xl border border-secondary/30 bg-secondary/5 px-5 py-4 flex flex-col md:flex-row md:items-center gap-4"
+        >
+          <div className="flex-1 min-w-0">
+            <p className="text-[11px] uppercase tracking-widest text-secondary/80 font-bold">Public site edition</p>
+            <p className="font-display text-lg text-white leading-tight" data-testid="text-site-version">
+              {SITE_VERSION_LABELS[siteVersion]}
+            </p>
+            <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+              Switching changes the public site immediately. Version B shows “voting starts soon”, opens nominations for its
+              music categories, and keeps the same M-Pesa payment channels. Admin lists follow the active version.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              onClick={() => switchSiteVersionMutation.mutate("A")}
+              disabled={siteVersion === "A" || switchSiteVersionMutation.isPending}
+              data-testid="button-site-version-a"
+              className={`px-4 py-2.5 rounded-xl font-display text-xs tracking-wider transition-all ${
+                siteVersion === "A"
+                  ? "bg-primary text-black"
+                  : "bg-white/5 border border-white/10 text-muted-foreground hover:text-white hover:bg-white/10"
+              } disabled:opacity-70`}
+            >
+              VERSION A
+            </button>
+            <button
+              onClick={() => switchSiteVersionMutation.mutate("B")}
+              disabled={siteVersion === "B" || switchSiteVersionMutation.isPending}
+              data-testid="button-site-version-b"
+              className={`px-4 py-2.5 rounded-xl font-display text-xs tracking-wider transition-all ${
+                siteVersion === "B"
+                  ? "bg-secondary text-black"
+                  : "bg-white/5 border border-white/10 text-muted-foreground hover:text-white hover:bg-white/10"
+              } disabled:opacity-70`}
+            >
+              VERSION B
+            </button>
+          </div>
         </div>
 
         <div className="flex gap-2 mb-8 flex-wrap">

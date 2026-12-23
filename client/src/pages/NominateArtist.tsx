@@ -25,7 +25,9 @@ export default function NominateArtist() {
   const [, setLocation] = useLocation();
   const search = useSearch();
   const { toast } = useToast();
-  const { votingPre, votingOpen, votingClosed } = useVotingStatus();
+  const { votingPre, votingOpen, votingClosed, isVersionB } = useVotingStatus();
+  const votingOpensLabel = isVersionB ? "when voting starts soon" : VOTING_OPEN_DATE;
+  const editionName = isVersionB ? "Hope Awards Kenya" : "Hope Awards Kenya 2026";
   const { categories, getCategory } = useCategories();
   const [isPending, setIsPending] = useState(false);
   const [submittedStatus, setSubmittedStatus] = useState<null | "pending" | "waitlist">(null);
@@ -323,7 +325,9 @@ export default function NominateArtist() {
       : "";
     const shareMessage = shareUrl
       ? (votingOpen
-          ? `🏆 Vote for ${subSubject} in the ${subCategoryName} at Hope Awards Kenya 2026 — voting is OPEN! 1 vote = 10 KES. ${shareUrl}`
+          ? `🏆 Vote for ${subSubject} in the ${subCategoryName} at ${editionName} — voting is OPEN! 1 vote = 10 KES. ${shareUrl}`
+          : isVersionB
+          ? `🏆 ${subIsSong ? subSubject + " is" : "I'm"} a Hope Awards Kenya nominee for ${subCategoryName}! Voting starts soon. Bookmark and vote when it goes live: ${shareUrl}`
           : `🏆 ${subIsSong ? subSubject + " is" : "I'm"} a Hope Awards Kenya 2026 nominee for ${subCategoryName}! Voting opens ${VOTING_OPEN_DATE}. Bookmark and vote when it goes live: ${shareUrl}`)
       : "";
     const whatsappHref = shareMessage ? `https://wa.me/?text=${encodeURIComponent(shareMessage)}` : "#";
@@ -408,7 +412,7 @@ export default function NominateArtist() {
             </div>
             <div className="flex items-start gap-3 text-sm text-muted-foreground">
               <span className="text-amber-400 font-bold shrink-0">3.</span>
-              <span>Fans can then vote for you starting <span className="text-primary font-bold">{VOTING_OPEN_DATE}</span></span>
+              <span>Fans can then vote for you <span className="text-primary font-bold">{votingOpensLabel}</span></span>
             </div>
             <div className="flex items-start gap-3 text-sm text-muted-foreground">
               <span className="text-amber-400 font-bold shrink-0">4.</span>
@@ -651,7 +655,7 @@ export default function NominateArtist() {
             </button>
 
             <p className="text-center text-xs text-muted-foreground/50">
-              Your nomination will be reviewed and approved by the admin. Once approved, fans can vote for you starting <strong className="text-primary">{VOTING_OPEN_DATE}</strong>.
+              Your nomination will be reviewed and approved by the admin. Once approved, fans can vote for you <strong className="text-primary">{votingOpensLabel}</strong>.
             </p>
           </form>
         </motion.div>

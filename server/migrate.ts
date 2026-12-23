@@ -1,5 +1,5 @@
 import { pool } from "./db";
-import { CATEGORIES } from "@shared/schema";
+import { CATEGORIES, CATEGORIES_B } from "@shared/schema";
 
 export async function runMigrations() {
   const client = await pool.connect();
@@ -75,6 +75,26 @@ export async function runMigrations() {
         display_order INTEGER NOT NULL DEFAULT 0,
         created_at TIMESTAMP NOT NULL DEFAULT NOW()
       );
+    `);
+
+    // Which edition owns a category: Version A (current) or Version B (the
+    // non-gospel music awards edition the admin can switch the site to).
+    await client.query(`
+      ALTER TABLE categories ADD COLUMN IF NOT EXISTS version TEXT NOT NULL DEFAULT 'A';
+    `);
+
+    // The public site edition switch (Version A / Version B). Version A keeps
+    // the existing 3rd Edition until an admin changes it.
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS site_settings (
+        id INTEGER PRIMARY KEY,
+        version TEXT NOT NULL DEFAULT 'A',
+        updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+      );
+    `);
+    await client.query(`
+      INSERT INTO site_settings (id, version) VALUES (1, 'A')
+      ON CONFLICT (id) DO NOTHING;
     `);
 
     await client.query(`
@@ -157,6 +177,18 @@ export async function runMigrations() {
         );
       }
       console.log(`[migrate] Seeded ${CATEGORIES.length} award categories.`);
+    }
+
+    // Version B categories are seeded on every start (ON CONFLICT DO NOTHING)
+    // so a live database that already has Version A categories picks them up.
+    // A category an admin deleted stays deleted.
+    for (const [index, category] of CATEGORIES_B.entries()) {
+      await client.query(
+        `INSERT INTO categories (id, name, group_name, display_order, version)
+         VALUES ($1, $2, $3, $4, 'B')
+         ON CONFLICT (id) DO NOTHING`,
+        [category.id, category.name, category.group, 1000 + index],
+      );
     }
 
     // The votes table once used a previous provider's name for our own order

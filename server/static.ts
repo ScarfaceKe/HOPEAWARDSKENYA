@@ -2,6 +2,7 @@ import express, { type Express } from "express";
 import fs from "fs";
 import path from "path";
 import { getOgOverrideForUrl, applyOgOverride } from "./og-tags";
+import { getSiteVersion } from "./site-mode";
 
 export function serveStatic(app: Express) {
   const distPath = path.resolve(__dirname, "public");
@@ -43,6 +44,13 @@ export function serveStatic(app: Express) {
       let html = await fs.promises.readFile(indexPath, "utf-8");
       const og = await getOgOverrideForUrl(req.originalUrl);
       if (og) html = applyOgOverride(html, og);
+      // Tell the app which edition is live before the first paint, so a Version
+      // B visitor never sees the Version A page flash (and vice versa).
+      const edition = await getSiteVersion();
+      html = html.replace(
+        "</head>",
+        `<script>window.__SITE_VERSION__=${JSON.stringify(edition)}</script></head>`,
+      );
       // Always revalidate the shell: it names the current asset hashes.
       res
         .status(200)

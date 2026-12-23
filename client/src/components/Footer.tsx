@@ -9,7 +9,7 @@ import { AWARDS_DATE_TIME, VOTING_CLOSE_KEY_DATE, VOTING_CLOSE_MONTH_DAY, VOTING
 
 export function Footer() {
   const year = new Date().getFullYear();
-  const { votingPre, votingOpen } = useVotingStatus();
+  const { votingPre, votingOpen, isVersionB } = useVotingStatus();
 
   return (
     <footer className="relative mt-24 border-t border-white/10 bg-gradient-to-b from-background via-background to-black/60">
@@ -32,13 +32,14 @@ export function Footer() {
                   HOPE AWARDS
                 </span>
                 <span className="font-display text-base text-secondary leading-none mt-1">
-                  KENYA 2026
+                  {isVersionB ? "KENYA" : "KENYA 2026"}
                 </span>
               </div>
             </Link>
             <p className="text-muted-foreground text-sm leading-relaxed max-w-md">
-              Celebrating the artists, DJs, MCs and creatives shaping Kenya's sound and culture.
-              One vote at a time, by the fans, for the legends.
+              {isVersionB
+                ? "Celebrating Kenyan artists, bands, DJs, producers and performers shaping the country's sound and culture. One vote at a time, by the fans."
+                : "Celebrating the artists, DJs, MCs and creatives shaping Kenya's sound and culture. One vote at a time, by the fans, for the legends."}
             </p>
             <div className="flex items-center gap-3 pt-1">
               <a
@@ -156,10 +157,10 @@ export function Footer() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs text-muted-foreground/70 uppercase tracking-wider">
-                    {votingPre ? "Voting Opens" : "Voting Closes"}
+                    {isVersionB ? "Voting" : votingPre ? "Voting Opens" : "Voting Closes"}
                   </p>
                   <p className="text-sm text-white font-semibold">
-                    {votingPre ? VOTING_OPEN_KEY_DATE : VOTING_CLOSE_KEY_DATE}
+                    {isVersionB ? "Starts soon" : votingPre ? VOTING_OPEN_KEY_DATE : VOTING_CLOSE_KEY_DATE}
                   </p>
                 </div>
               </li>
@@ -169,7 +170,7 @@ export function Footer() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs text-muted-foreground/70 uppercase tracking-wider">Awards Date</p>
-                  <p className="text-sm text-white font-semibold">{AWARDS_DATE_TIME}</p>
+                  <p className="text-sm text-white font-semibold">{isVersionB ? "To be announced" : AWARDS_DATE_TIME}</p>
                 </div>
               </li>
               <li className="flex items-start gap-3">
@@ -178,7 +179,7 @@ export function Footer() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs text-muted-foreground/70 uppercase tracking-wider">Held At</p>
-                  <p className="text-sm text-white font-semibold">Glorius Gospel Centre Church, Kitengela</p>
+                  <p className="text-sm text-white font-semibold">{isVersionB ? "Venue to be announced" : "Glorius Gospel Centre Church, Kitengela"}</p>
                 </div>
               </li>
             </ul>

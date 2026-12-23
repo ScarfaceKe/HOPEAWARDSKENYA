@@ -7,6 +7,8 @@ import { HALL_OF_FAME_REVEAL_TEXT } from "@shared/dates";
 import { useCategories } from "@/hooks/use-categories";
 import logoImg from "/images/logo.png";
 import { AWARDS_DATE_TIME } from "@shared/dates";
+import { useSiteVersion } from "@/hooks/use-site-version";
+import { VOTING_SOON_HEADLINE, VOTING_SOON_TEXT } from "@shared/edition";
 
 const groupColors: Record<string, string> = {
   "Main Awards":                    "from-yellow-500 to-amber-600",
@@ -36,6 +38,34 @@ export default function HallOfFame() {
     refetchInterval: 60_000,
   });
   const { categories } = useCategories();
+  const { isVersionB } = useSiteVersion();
+
+  // Version B is the new, non-gospel edition: voting has not opened yet, so
+  // there are no winners to show. Explain that instead of the sealed 2026 page.
+  if (isVersionB) {
+    return (
+      <div className="min-h-screen bg-grid-pattern flex items-center justify-center px-4">
+        <div className="max-w-lg w-full text-center bg-card border border-white/10 rounded-3xl p-10" data-testid="hof-version-b">
+          <Trophy className="w-12 h-12 text-yellow-400 mx-auto mb-5" />
+          <p className="text-yellow-400 font-bold text-xs uppercase tracking-widest mb-3">Hall of Fame</p>
+          <h1 className="font-display text-4xl text-white mb-4">{VOTING_SOON_HEADLINE}</h1>
+          <p className="text-muted-foreground leading-relaxed mb-8">{VOTING_SOON_TEXT}</p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Link href="/nominate">
+              <span className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-black font-display rounded-xl cursor-pointer hover:bg-primary/90 transition-all">
+                NOMINATE AN ARTIST <ArrowLeft className="w-4 h-4 rotate-180" />
+              </span>
+            </Link>
+            <Link href="/">
+              <span className="px-6 py-3 bg-white/10 border border-white/20 rounded-xl text-white font-display cursor-pointer transition-colors">
+                BACK TO HOME
+              </span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const revealed = data?.revealed === true;
   const winnerByCategory = new Map((data?.winners ?? []).map((w) => [w.category, w] as const));

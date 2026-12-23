@@ -15,7 +15,9 @@ import {
 import { apiCache, imgCache, TTL_API, TTL_IMG } from "./cache";
 import { api } from "@shared/routes";
 import { HALL_OF_FAME_REVEAL, VOTING_OPEN_DATE } from "@shared/dates";
-import { insertRequestSchema, CATEGORIES, type ArtistResponse, type AwardCategoryOption, type PendingPayment, type NomineeNotification } from "@shared/schema";
+import { insertRequestSchema, CATEGORIES, CATEGORIES_B, type ArtistResponse, type AwardCategoryOption, type PendingPayment, type NomineeNotification } from "@shared/schema";
+import type { SiteVersion } from "@shared/edition";
+import { getSiteVersion, setSiteVersion } from "./site-mode";
 import { DISCOVERY_TAGS, categoriesWithTag, type DiscoveryTagId } from "@shared/categoryContent";
 import {
   collectionAccountNumber,
@@ -68,6 +70,11 @@ import {
 } from "./social";
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+// Edition-scoped payloads must revalidate with the server. A browser that kept
+// Version B's list for 30-60s would keep showing it after the admin switches
+// back to Version A. The server still has its short in-process cache.
+const EDITION_CACHE_CONTROL = "no-cache";
 
 const loginAttempts = new Map<string, { count: number; lockedUntil: number | null }>();
 const MAX_LOGIN_ATTEMPTS = 5;
@@ -140,18 +147,25 @@ function sanitizeCsvCell(value: any): string {
  * build-time list is only a fallback for a database hiccup, so a category an
  * admin added still exists even if the table cannot be read.
  */
-async function loadCategories(): Promise<AwardCategoryOption[]> {
+async function loadCategories(version?: SiteVersion): Promise<AwardCategoryOption[]> {
+  const edition = version ?? (await getSiteVersion());
   try {
-    const rows = await storage.listCategories();
+    const rows = await storage.listCategories(edition);
     if (rows.length > 0) return rows.map(({ id, name, group }) => ({ id, name, group }));
   } catch (err) {
     console.error("[categories] Falling back to the built-in list:", err);
   }
-  return CATEGORIES.map(({ id, name, group }) => ({ id, name, group }));
+  const seed = edition === "B" ? CATEGORIES_B : CATEGORIES;
+  return seed.map(({ id, name, group }) => ({ id, name, group }));
 }
 
-async function categoryExists(categoryId: string): Promise<boolean> {
-  const list = await loadCategories();
+/** Category ids that belong to the given (or currently active) edition. */
+async function activeCategoryIds(version?: SiteVersion): Promise<Set<string>> {
+  return new Set((await loadCategories(version)).map((c) => c.id));
+}
+
+async function categoryExists(categoryId: string, version?: SiteVersion): Promise<boolean> {
+  const list = await loadCategories(version);
   return list.some((c) => c.id === categoryId);
 }
 
@@ -278,11 +292,13 @@ export async function registerRoutes(
       push(`${base}/about`, "0.7", "monthly");
       push(`${base}/terms`, "0.5", "monthly");
       push(`${base}/privacy`, "0.5", "monthly");
-      for (const c of await loadCategories()) {
+      const edition = await getSiteVersion();
+      for (const c of await loadCategories(edition)) {
         push(`${base}/category/${c.id}`, "0.8", "daily");
       }
       try {
-        const artists = await storage.getArtists();
+        const catIds = await activeCategoryIds(edition);
+        const artists = (await storage.getArtists()).filter((a) => catIds.has(a.category));
         for (const a of artists) {
           push(`${base}/artist/${a.id}`, "0.6", "daily");
         }
@@ -298,7 +314,7 @@ export async function registerRoutes(
         .status(200)
         .set({
           "Content-Type": "application/xml; charset=utf-8",
-          "Cache-Control": "public, max-age=3600",
+          "Cache-Control": EDITION_CACHE_CONTROL,
         })
         .send(xml);
     } catch (err) {
@@ -444,24 +460,56 @@ export async function registerRoutes(
     next();
   };
 
+  // ── Public site edition (Version A / Version B) ───────────────────────────
+  // Every public page reads this to decide which edition it is showing. The
+  // switch itself is admin-only, CSRF-protected and audited.
+  app.get("/api/site-mode", noCache, async (_req, res) => {
+    res.json({ version: await getSiteVersion() });
+  });
+
+  app.post("/api/admin/site-version", requireAdmin, async (req, res) => {
+    const requested = req.body?.version;
+    if (requested !== "A" && requested !== "B") {
+      return res.status(400).json({ message: "version must be \"A\" or \"B\"" });
+    }
+    try {
+      const version = await setSiteVersion(requested);
+      audit(
+        req,
+        version === "B" ? "site_version_b" : "site_version_a",
+        "site_settings",
+        1,
+        version === "B"
+          ? "Switched the public site to Version B (non-gospel music awards)"
+          : "Switched the public site back to Version A (current edition)",
+      );
+      return res.json({ version });
+    } catch (err) {
+      console.error("[SITE VERSION] Could not save the edition:", err);
+      return res.status(500).json({ message: "Could not switch the site edition. Try again." });
+    }
+  });
+
   app.get(api.artists.list.path, async (req, res) => {
     const category = req.query.category as string | undefined;
     const isAdmin = !!(req.session as any)?.isAdmin;
-    const cacheKey = `artists:${category ?? "all"}`;
+    const edition = await getSiteVersion();
+    const cacheKey = `artists:${edition}:${category ?? "all"}`;
 
     if (!isAdmin) {
       const cached = apiCache.get<any[]>(cacheKey);
       if (cached) {
-        res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
+        res.set("Cache-Control", EDITION_CACHE_CONTROL);
         return res.json(cached);
       }
     }
 
+    const catIds = await activeCategoryIds(edition);
     let results;
     if (category) {
-      results = await storage.getArtistsByCategory(category);
+      results = (await storage.getArtistsByCategory(category)).filter((a) => catIds.has(a.category));
     } else {
-      results = await storage.getArtists();
+      results = (await storage.getArtists()).filter((a) => catIds.has(a.category));
     }
     const sorted = results.sort((a, b) => a.displayOrder - b.displayOrder);
 
@@ -469,7 +517,7 @@ export async function registerRoutes(
 
     const publicView = sorted.map(({ totalVotes: _v, posterReady: _pr, ...rest }) => rest);
     apiCache.set(cacheKey, publicView, TTL_API);
-    res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
+    res.set("Cache-Control", EDITION_CACHE_CONTROL);
     res.json(publicView);
   });
 
@@ -507,12 +555,13 @@ export async function registerRoutes(
     // visitors (and the live-tally rail) cannot re-run the SUM per request.
     const cached = apiCache.get<{ total: number }>("stats:total-votes");
     if (cached) {
-      res.set("Cache-Control", "public, max-age=30");
+      res.set("Cache-Control", EDITION_CACHE_CONTROL);
       return res.json(cached);
     }
-    const payload = { total: await storage.getTotalVotesCast() };
+    const edition = await getSiteVersion();
+    const payload = { total: await storage.getTotalVotesCast(edition) };
     apiCache.set("stats:total-votes", payload, TTL_API);
-    res.set("Cache-Control", "public, max-age=30");
+    res.set("Cache-Control", EDITION_CACHE_CONTROL);
     res.json(payload);
   });
 
@@ -526,19 +575,21 @@ export async function registerRoutes(
    * keep their counts in the admin panel, which reads the unfiltered rows.
    */
   app.get("/api/hall-of-fame", async (_req, res) => {
-    if (Date.now() < HALL_OF_FAME_REVEAL) {
+    const edition = await getSiteVersion();
+    if (edition === "B" || Date.now() < HALL_OF_FAME_REVEAL) {
       res.set("Cache-Control", "no-store");
       return res.json({ revealed: false, revealAt: HALL_OF_FAME_REVEAL });
     }
 
     const cached = apiCache.get<any>("hall-of-fame");
     if (cached) {
-      res.set("Cache-Control", "public, max-age=60");
+      res.set("Cache-Control", EDITION_CACHE_CONTROL);
       return res.json(cached);
     }
 
+    const catIds = await activeCategoryIds(edition);
     const best = new Map<string, ArtistResponse>();
-    for (const artist of await storage.getArtists()) {
+    for (const artist of (await storage.getArtists()).filter((a) => catIds.has(a.category))) {
       if (artist.totalVotes <= 0) continue;
       const current = best.get(artist.category);
       if (!current || artist.totalVotes > current.totalVotes) best.set(artist.category, artist);
@@ -548,12 +599,12 @@ export async function registerRoutes(
     );
     const payload = { revealed: true, revealAt: HALL_OF_FAME_REVEAL, winners };
     apiCache.set("hall-of-fame", payload, TTL_API);
-    res.set("Cache-Control", "public, max-age=60");
+    res.set("Cache-Control", EDITION_CACHE_CONTROL);
     res.json(payload);
   });
 
   app.get("/api/admin/stats", requireAdmin, async (_req, res) => {
-    const revenue = await storage.getTotalRevenue();
+    const revenue = await storage.getTotalRevenue(await getSiteVersion());
     res.json(revenue);
   });
 
@@ -693,11 +744,12 @@ export async function registerRoutes(
   app.get("/api/artists/search", requireAdmin, async (req, res) => {
     const q = (req.query.q as string || "").toLowerCase();
     const category = req.query.category as string | undefined;
+    const catIds = await activeCategoryIds(await getSiteVersion());
     let results;
     if (category) {
-      results = await storage.getArtistsByCategory(category);
+      results = (await storage.getArtistsByCategory(category)).filter((a) => catIds.has(a.category));
     } else {
-      results = await storage.getArtists();
+      results = (await storage.getArtists()).filter((a) => catIds.has(a.category));
     }
     if (q) {
       results = results.filter(a =>
@@ -722,21 +774,28 @@ export async function registerRoutes(
     if (tag && !DISCOVERY_TAGS.some((t) => t.id === tag)) {
       return res.status(400).json({ message: "Unknown filter" });
     }
-    const categoryList = await loadCategories();
+    const edition = await getSiteVersion();
+    const categoryList = await loadCategories(edition);
     const groupNames = new Set<string>(categoryList.map((c) => c.group as string));
     if (group && !groupNames.has(group)) {
       return res.status(400).json({ message: "Unknown award group" });
     }
+    const editionCatIds = new Set(categoryList.map((c) => c.id));
 
-    let pool = apiCache.get<ArtistResponse[]>("artists:public");
+    const poolKey = `artists:public:${edition}`;
+    let pool = apiCache.get<ArtistResponse[]>(poolKey);
     if (!pool) {
       const all = await storage.getArtists();
-      pool = all.map(({ totalVotes: _v, posterReady: _pr, ...rest }) => rest as ArtistResponse);
-      apiCache.set("artists:public", pool, TTL_API);
+      pool = all
+        .filter((a) => editionCatIds.has(a.category))
+        .map(({ totalVotes: _v, posterReady: _pr, ...rest }) => rest as ArtistResponse);
+      apiCache.set(poolKey, pool, TTL_API);
     }
 
     const categoryById = new Map<string, AwardCategoryOption>(categoryList.map((c) => [c.id, c] as const));
-    const allowedCategories = tag ? new Set<string>(categoriesWithTag(tag as DiscoveryTagId)) : null;
+    const allowedCategories = tag
+      ? new Set<string>(categoriesWithTag(tag as DiscoveryTagId).filter((id) => editionCatIds.has(id)))
+      : null;
     const now = Date.now();
 
     const matched = pool
@@ -768,7 +827,7 @@ export async function registerRoutes(
         (a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name),
       );
 
-    res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
+    res.set("Cache-Control", EDITION_CACHE_CONTROL);
     res.json({
       total: matched.length,
       results: results.slice(0, limit),
@@ -785,7 +844,7 @@ export async function registerRoutes(
     if (!isAdmin) {
       const cached = apiCache.get<any>(cacheKey);
       if (cached) {
-        res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
+        res.set("Cache-Control", EDITION_CACHE_CONTROL);
         return res.json(cached);
       }
     }
@@ -793,11 +852,16 @@ export async function registerRoutes(
     const artist = await storage.getArtist(id);
     if (!artist) return res.status(404).json({ message: "Artist not found" });
 
+    if (!isAdmin) {
+      const catIds = await activeCategoryIds(await getSiteVersion());
+      if (!catIds.has(artist.category)) return res.status(404).json({ message: "Artist not found" });
+    }
+
     if (isAdmin) return res.json(artist);
 
     const { totalVotes: _v, posterReady: _pr, ...rest } = artist;
     apiCache.set(cacheKey, rest, TTL_API);
-    res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
+    res.set("Cache-Control", EDITION_CACHE_CONTROL);
     res.json(rest);
   });
 
@@ -833,14 +897,16 @@ export async function registerRoutes(
   // The public list the whole site renders, including any category an admin
   // added. Cached briefly so a burst of visitors does not hit the table.
   app.get("/api/categories", async (_req, res) => {
-    const cached = apiCache.get<AwardCategoryOption[]>("categories");
+    const edition = await getSiteVersion();
+    const cacheKey = `categories:${edition}`;
+    const cached = apiCache.get<AwardCategoryOption[]>(cacheKey);
     if (cached) {
-      res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
+      res.set("Cache-Control", EDITION_CACHE_CONTROL);
       return res.json(cached);
     }
-    const result = await loadCategories();
-    apiCache.set("categories", result, TTL_API);
-    res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
+    const result = await loadCategories(edition);
+    apiCache.set(cacheKey, result, TTL_API);
+    res.set("Cache-Control", EDITION_CACHE_CONTROL);
     res.json(result);
   });
 
@@ -871,18 +937,34 @@ export async function registerRoutes(
       });
     }
 
-    const existing = await storage.getCategory(id).catch(() => undefined);
-    if (existing) {
+    const edition = await getSiteVersion();
+    const activeCats = await loadCategories(edition).catch(() => [] as AwardCategoryOption[]);
+    const duplicateName = activeCats.find((c) => c.name.trim().toLowerCase() === name.toLowerCase());
+    if (duplicateName) {
       return res.status(409).json({
-        message: `"${existing.name}" already exists. Pick a different name.`,
+        message: `"${duplicateName.name}" already exists in this edition. Pick a different name.`,
         field: "name",
       });
     }
 
+    // Category ids are unique across both editions. If the slug is already used
+    // by the other edition, keep the public URL working by suffixing this one.
+    let uniqueId = id;
+    let existing = await storage.getCategory(uniqueId).catch(() => undefined);
+    if (existing) {
+      const suffix = edition.toLowerCase();
+      uniqueId = `${id}-${suffix}`;
+      let counter = 2;
+      while (await storage.getCategory(uniqueId).catch(() => undefined)) {
+        uniqueId = `${id}-${suffix}${counter}`;
+        counter += 1;
+      }
+    }
+
     try {
-      const created = await storage.createCategory({ id, name, group });
+      const created = await storage.createCategory({ id: uniqueId, name, group, version: edition });
       apiCache.clear();
-      audit(req, "create", "category", created.id, `Added award category ${created.name} (${created.group})`);
+      audit(req, "create", "category", created.id, `Added award category ${created.name} (${created.group}) to Version ${edition}`);
       res.status(201).json(created);
     } catch (err: any) {
       // 23505 = unique violation: two admins saved the same name at once.
@@ -898,6 +980,9 @@ export async function registerRoutes(
     const category = await storage.getCategory(id).catch(() => undefined);
     if (!category) {
       return res.status(404).json({ message: "Category not found" });
+    }
+    if (category.version !== (await getSiteVersion())) {
+      return res.status(409).json({ message: "This category belongs to the other edition. Switch to that version to delete it." });
     }
 
     const counts = await storage.countNomineesInCategory(id);
@@ -917,13 +1002,15 @@ export async function registerRoutes(
   });
 
   app.get("/api/categories/capacity", async (_req, res) => {
-    const cached = apiCache.get<any>("capacity");
+    const edition = await getSiteVersion();
+    const cacheKey = `capacity:${edition}`;
+    const cached = apiCache.get<any>(cacheKey);
     if (cached) {
-      res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
+      res.set("Cache-Control", EDITION_CACHE_CONTROL);
       return res.json(cached);
     }
     const counts = await storage.countAllApprovedByCategory();
-    const result = (await loadCategories()).map((c) => ({
+    const result = (await loadCategories(edition)).map((c) => ({
       id: c.id,
       name: c.name,
       group: c.group,
@@ -931,8 +1018,8 @@ export async function registerRoutes(
       cap: CATEGORY_CAP,
       isFull: (counts[c.id] || 0) >= CATEGORY_CAP,
     }));
-    apiCache.set("capacity", result, TTL_API);
-    res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
+    apiCache.set(cacheKey, result, TTL_API);
+    res.set("Cache-Control", EDITION_CACHE_CONTROL);
     res.json(result);
   });
 
@@ -1265,6 +1352,11 @@ export async function registerRoutes(
   const collectionAccount = () => collectionAccountNumber(process.env.MEGAPAY_ACCOUNT_NUMBER);
 
   app.post("/api/megapay/initialize", async (req, res) => {
+    if ((await getSiteVersion()) === "B") {
+      return res.status(403).json({
+        message: "Voting is starting soon. Votes will be paid for through the same M-Pesa channels once voting opens.",
+      });
+    }
     const now = Date.now();
 
     if (now < VOTING_START) {
@@ -1981,14 +2073,17 @@ export async function registerRoutes(
 
   app.get("/api/requests", requireAdmin, async (req, res) => {
     const status = req.query.status as string | undefined;
-    const results = await storage.getRequests(status);
+    const catIds = await activeCategoryIds(await getSiteVersion());
+    const results = (await storage.getRequests(status)).filter((r) => catIds.has(r.category));
     res.json(results);
   });
 
   app.get("/api/requests/export.csv", requireAdmin, async (_req, res) => {
+    const edition = await getSiteVersion();
+    const catIds = await activeCategoryIds(edition);
     const allRows = await storage.getRequests();
-    const rows = allRows.filter(r => r.status === "approved");
-    const categoryNames = new Map((await loadCategories()).map((c) => [c.id, c.name] as const));
+    const rows = allRows.filter(r => r.status === "approved" && catIds.has(r.category));
+    const categoryNames = new Map((await loadCategories(edition)).map((c) => [c.id, c.name] as const));
     const catName = (id: string) => categoryNames.get(id) || id;
     const esc = (v: any) => {
       const s = sanitizeCsvCell(v);
@@ -2061,7 +2156,8 @@ export async function registerRoutes(
     if (!phone || phone.length < 6) {
       return res.json([]);
     }
-    const myReqs = await storage.getRequestsByPhone(phone);
+    const catIds = await activeCategoryIds(await getSiteVersion());
+    const myReqs = (await storage.getRequestsByPhone(phone)).filter((r) => catIds.has(r.category));
     const result = await Promise.all(
       myReqs.map(async (r) => {
         let artistId: number | null = null;
@@ -2166,12 +2262,15 @@ export async function registerRoutes(
   // the bulk action are only delivery. All three go through the same builder in
   // `server/whatsapp.ts`, so a nominee can never be sent two different links.
   app.get("/api/admin/nominee-links", requireAdmin, noCache, async (_req, res) => {
-    const [approved, artists, notifications, categoryList] = await Promise.all([
+    const edition = await getSiteVersion();
+    const [allApproved, artists, notifications, categoryList] = await Promise.all([
       storage.getRequests("approved"),
       storage.getArtists(),
       storage.listNomineeNotifications(500),
-      loadCategories(),
+      loadCategories(edition),
     ]);
+    const editionCatIds = new Set(categoryList.map((c) => c.id));
+    const approved = allApproved.filter((r) => editionCatIds.has(r.category));
 
     // Newest first, so the first row seen for a request is its latest attempt.
     const latest = new Map<number, NomineeNotification>();
@@ -2557,8 +2656,13 @@ export async function registerRoutes(
 
   // ─── Admin: view and force-recover stuck pending payments ─────────────────
   app.get("/api/admin/pending-payments", requireAdmin, async (_req, res) => {
-    const pending = await storage.getAllPendingPayments();
-    res.json(pending);
+    const catIds = await activeCategoryIds(await getSiteVersion());
+    const [pending, artists] = await Promise.all([
+      storage.getAllPendingPayments(),
+      storage.getArtists(),
+    ]);
+    const allowedArtistIds = new Set(artists.filter((a) => catIds.has(a.category)).map((a) => a.id));
+    res.json(pending.filter((p) => allowedArtistIds.has(p.artistId)));
   });
 
   app.post("/api/admin/pending-payments/:reference/recover", requireAdmin, async (req, res) => {
@@ -2656,9 +2760,13 @@ export async function registerRoutes(
   app.get("/api/admin/recent-votes", requireAdmin, noCache, async (_req, res) => {
     // Forty rows is all the panel shows: ask the database for forty (newest
     // first, indexed) instead of loading two weeks of the ledger on every poll.
+    const catIds = await activeCategoryIds(await getSiteVersion());
     const recent = await storage.getVotesSince(14 * 24 * 60 * 60 * 1000, 40);
     const artistsById = new Map((await storage.getArtists()).map((a) => [a.id, a]));
-    const rows = recent.map((vote) => ({
+    const rows = recent.filter((vote) => {
+      const artist = artistsById.get(vote.artistId);
+      return !!artist && catIds.has(artist.category);
+    }).map((vote) => ({
         reference: vote.paymentReference,
         artistId: vote.artistId,
         artistName: artistsById.get(vote.artistId)?.name ?? `Artist #${vote.artistId}`,

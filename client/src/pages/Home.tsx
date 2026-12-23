@@ -19,6 +19,7 @@ import {
   VOTING_OPEN_DAY_SHORT,
   VOTING_OPEN_MONTH_DAY,
 } from "@shared/dates";
+import { VERSION_B_EDITION, VOTING_SOON_HEADLINE, VOTING_SOON_TEXT } from "@shared/edition";
 
 /**
  * "12 December 2026" -> the awards-night card shows the day big, month/year small.
@@ -40,7 +41,7 @@ function Eyebrow({ children, tone = "coral" }: { children: React.ReactNode; tone
   );
 }
 
-function NominationShareBanner() {
+function NominationShareBanner({ versionB = false }: { versionB?: boolean }) {
   const [copied, setCopied] = useState(false);
   // Nominations are the story before midnight; voting is the story after it.
   // The same banner flips with the clock so the landing page never keeps asking
@@ -55,6 +56,8 @@ function NominationShareBanner() {
   const waMessage = encodeURIComponent(
     votingLive
       ? `🏆 *HOPE AWARDS KENYA 2026* — voting is LIVE!\n\n1 vote = 10 KES, paid with M-Pesa.\n\n👉 Vote for your favourite here:\n${voteUrl}\n\nVoting closes ${VOTING_CLOSE_DATE}. Awards date: ${AWARDS_DATE_TIME}.\n\n🌟 Share with every fan you know!`
+      : versionB
+      ? `🎵 *HOPE AWARDS KENYA* 🏆\n\nAre you an artist, DJ, producer or performer? Nominations are open now!\n\n👉 Nominate yourself here:\n${nominationUrl}\n\nVoting starts soon — votes will be paid for through the same M-Pesa channels.\n\n🌟 Share with every artist you know!`
       : `🎵 *HOPE AWARDS KENYA 2026* 🏆\n\nAre you an Artist, DJ or MC? Now is your chance!\n\n👉 Nominate yourself here:\n${nominationUrl}\n\nVoting opens ${VOTING_OPEN_DATE}. Awards date: ${AWARDS_DATE_TIME}.\n\n🌟 Share with every artist you know!`
   );
   const waLink = `https://wa.me/?text=${waMessage}`;
@@ -72,13 +75,15 @@ function NominationShareBanner() {
           style={{ background: "linear-gradient(120deg, rgba(240,100,66,0.16), rgba(228,88,130,0.16) 55%, rgba(38,178,152,0.14))" }}>
           <div className="relative z-10 flex flex-col lg:flex-row items-center gap-8 p-8 md:p-10">
             <div className="text-center lg:text-left flex-1">
-              <Eyebrow tone="rose">{votingLive ? "Voting is live" : "Artists · DJs · MCs"}</Eyebrow>
+              <Eyebrow tone="rose">{votingLive ? "Voting is live" : versionB ? "Artists · Bands · Producers" : "Artists · DJs · MCs"}</Eyebrow>
               <h2 className="font-display text-4xl md:text-5xl text-foreground mt-3 mb-3 leading-[1.05]">
                 {votingLive ? "Vote for your favourite" : "Nominate yourself"}
               </h2>
               <p className="text-muted-foreground text-lg leading-relaxed max-w-xl mx-auto lg:mx-0">
                 {votingLive
                   ? `The vote is open. Pick your favourite artist, DJ or MC, pay with M-Pesa and put them ahead — 1 vote is 10 KES. Voting closes midnight, ${VOTING_CLOSE_MONTH_DAY}.`
+                  : versionB
+                  ? "Are you an artist, DJ, producer or performer? Submit your nomination now — nominations are open and voting starts soon. Share this link with every artist you know."
                   : `Are you an artist, DJ or MC? Submit your own nomination now — voting opens on ${VOTING_OPEN_MONTH_DAY}. Share this link with every artist you know.`}
               </p>
             </div>
@@ -186,6 +191,35 @@ const categoryIcons: Record<string, any> = {
   "preacher": BookOpen,
   "trending-dancer": Flame,
   "comedian": Laugh,
+  // Version B (non-gospel music awards)
+  "artist-of-the-year": Crown,
+  "song-of-the-year": Music2,
+  "album-ep-of-the-year": Disc3,
+  "best-male-artist": Star,
+  "best-female-artist": Heart,
+  "best-new-artist": Sparkles,
+  "best-collaboration": Users,
+  "best-live-performer": Mic2,
+  "most-viral-song": Flame,
+  "best-fan-base": Users,
+  "best-hip-hop-artist": Mic2,
+  "best-afrobeat-artist": Music2,
+  "best-rnb-soul-artist": Heart,
+  "best-gengetone-arbantone-artist": Zap,
+  "best-ohangla-artist": Music2,
+  "best-ohangla-song": Music2,
+  "best-upcoming-teen-artist": Sparkles,
+  "best-music-video": Video,
+  "best-producer": Headphones,
+  "best-songwriter": BookOpen,
+  "best-dj": Disc3,
+  "best-guitarist-b": Guitar,
+  "best-lead-guitarist": Guitar,
+  "best-bass-guitarist": Guitar,
+  "best-acoustic-guitarist": Guitar,
+  "best-group-band": Users,
+  "best-dance-choreography": PartyPopper,
+  "lifetime-achievement-award": Trophy,
 };
 
 /* Warm sunset tiles instead of the old neon palettes */
@@ -198,6 +232,10 @@ const groupColors: Record<string, string> = {
   "Special Music":                  "from-emerald-400 to-teal-600",
   "Regional & Cultural":            "from-amber-400 to-orange-600",
   "Special Recognition":            "from-orange-400 to-amber-500",
+  "Genre Awards":                   "from-rose-500 to-orange-500",
+  "Craft & Production":             "from-indigo-400 to-sky-500",
+  "Instrumentalists":               "from-emerald-400 to-teal-600",
+  "Performance & Groups":           "from-fuchsia-500 to-rose-500",
 };
 
 const groupIconMap: Record<string, any> = {
@@ -209,6 +247,10 @@ const groupIconMap: Record<string, any> = {
   "Special Music":                  Music2,
   "Regional & Cultural":            Globe,
   "Special Recognition":            Crown,
+  "Genre Awards":                   Music2,
+  "Craft & Production":             Headphones,
+  "Instrumentalists":               Guitar,
+  "Performance & Groups":           Users,
 };
 
 const HOW_STEPS = [
@@ -217,8 +259,14 @@ const HOW_STEPS = [
   { icon: Flame,      title: "Rally your people", desc: "Share your nominee link. Every vote pushes your favourite closer to the trophy.", tone: "jade" },
 ] as const;
 
+const HOW_STEPS_B = [
+  { icon: Send,       title: "Nominate",         desc: "Submit yourself or your favourite artist in any of the award categories — nominations are open now.", tone: "coral" },
+  { icon: ShieldCheck, title: "Admin review",   desc: "Every entry is reviewed before it appears in its category.", tone: "jade" },
+  { icon: Smartphone, title: "Vote when voting opens", desc: "Voting starts soon. Votes will be paid for through the same M-Pesa channels — 10 KES per vote.", tone: "rose" },
+] as const;
+
 export default function Home() {
-  const { phase } = useVotingStatus();
+  const { phase, isVersionB } = useVotingStatus();
   const [, navigate] = useLocation();
   const [nomineeQuery, setNomineeQuery] = useState("");
   const { data: capacityData, isError: capacityFailed } = useQuery<
@@ -236,28 +284,34 @@ export default function Home() {
   // A category goes public once at least two nominees are approved in it. The
   // capacity endpoint is the live category list (including any an admin added),
   // so the grid follows the database without a redeploy.
-  const CATEGORY_PUBLIC_THRESHOLD = 2;
+  // Version B shows every active category straight away because nominations
+  // are open; Version A keeps the "two nominees before it goes live" rule.
+  const CATEGORY_PUBLIC_THRESHOLD = isVersionB ? 0 : 2;
   const activeCategories = capacityData
     ? capacityData.filter((c) => c.approved >= CATEGORY_PUBLIC_THRESHOLD)
     : [];
 
   const heroBadge = phase === "pre"
-    ? { text: `Nominations open — voting starts ${VOTING_OPEN_DAY_SHORT}` }
+    ? { text: isVersionB ? "Nominations open — voting starts soon" : `Nominations open — voting starts ${VOTING_OPEN_DAY_SHORT}` }
     : phase === "open"
     ? { text: "Live voting open" }
     : { text: "Results out — Hall of Fame is open" };
 
   const heroDesc = phase === "pre"
-    ? `Nominate yourself or your favourite artist now. Voting starts ${VOTING_OPEN_DATE} at midnight — 1 vote is 10 KES.`
+    ? isVersionB
+      ? `${VOTING_SOON_TEXT} Nominations are open now — put your favourite artist forward.`
+      : `Nominate yourself or your favourite artist now. Voting starts ${VOTING_OPEN_DATE} at midnight — 1 vote is 10 KES.`
     : phase === "open"
     ? "Vote for Kenya's best artists, DJs, MCs and more. Pick a category and back your favourite — 1 vote is 10 KES."
     : "The votes have been counted and the winners crowned. See who took it home across every category.";
 
   const facts = [
-    { icon: Trophy,       label: "Categories",     value: "60+" },
+    { icon: Trophy,       label: "Categories",     value: capacityData ? `${capacityData.length}` : "60+" },
     { icon: Star,         label: "Nominees live",  value: capacityData ? `${activeCategories.reduce((a: number, c: any) => a + (categoryCounts[c.id] ?? 0), 0)}` : "—" },
     { icon: Vote,         label: "Cost per vote",  value: "10 KES" },
-    { icon: CalendarDays, label: "Voting closes",  value: VOTING_CLOSE_DAY_SHORT },
+    isVersionB
+      ? { icon: CalendarDays, label: "Voting", value: "Starts soon" }
+      : { icon: CalendarDays, label: "Voting closes", value: VOTING_CLOSE_DAY_SHORT },
   ];
 
   return (
@@ -299,7 +353,7 @@ export default function Home() {
               </div>
 
               <p className="mt-7 mb-4" data-testid="badge-edition">
-                <Eyebrow>3rd Edition · 2026 · Kenya</Eyebrow>
+                <Eyebrow>{isVersionB ? `${VERSION_B_EDITION} · Kenya` : "3rd Edition · 2026 · Kenya"}</Eyebrow>
               </p>
 
               <h1 className="font-display text-[3.25rem] leading-[0.95] sm:text-6xl lg:text-7xl xl:text-[5.25rem] text-foreground">
@@ -383,20 +437,26 @@ export default function Home() {
 
               {/* Anchored info chips with real content */}
               <div className="absolute -left-3 sm:-left-8 top-10 glass-strong rounded-2xl px-4 py-3 shadow-xl shadow-black/40">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Awards date</p>
-                <p className="font-display text-lg text-foreground leading-tight">{AWARDS_DATE_SHORT} · {AWARDS_START_TIME}</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+                  {isVersionB ? "Voting" : "Awards date"}
+                </p>
+                <p className="font-display text-lg text-foreground leading-tight">
+                  {isVersionB ? "Starts soon" : `${AWARDS_DATE_SHORT} · ${AWARDS_START_TIME}`}
+                </p>
               </div>
               <div className="absolute -right-2 sm:-right-6 bottom-28 glass-gold rounded-2xl px-4 py-3 shadow-xl shadow-black/40">
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
-                  {phase === "pre" ? "Voting opens" : "Voting closes"}
+                  {isVersionB ? "Nominations" : phase === "pre" ? "Voting opens" : "Voting closes"}
                 </p>
                 <p className="font-display text-lg text-foreground leading-tight">
-                  {phase === "pre" ? VOTING_OPEN_MONTH_DAY : VOTING_CLOSE_MONTH_DAY}
+                  {isVersionB ? "Open now" : phase === "pre" ? VOTING_OPEN_MONTH_DAY : VOTING_CLOSE_MONTH_DAY}
                 </p>
               </div>
               <div className="absolute right-0 top-11 sm:top-16 sm:right-3 glass-green rounded-2xl px-4 py-3 shadow-xl shadow-black/40">
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">Venue</p>
-                <p className="font-display text-base text-foreground leading-tight">Glorius Gospel Centre Church, Kitengela</p>
+                <p className="font-display text-base text-foreground leading-tight">
+                  {isVersionB ? "To be announced" : "Glorius Gospel Centre Church, Kitengela"}
+                </p>
               </div>
             </motion.div>
           </div>
@@ -439,16 +499,27 @@ export default function Home() {
             style={{ background: "linear-gradient(115deg, rgba(240,100,66,0.20), rgba(228,88,130,0.14) 50%, rgba(38,178,152,0.14))" }}>
             <div className="relative z-10 grid lg:grid-cols-[1.6fr_1fr] gap-8 items-center p-8 md:p-12">
               <div className="text-center lg:text-left">
-                <Eyebrow tone="rose">The big day</Eyebrow>
+                <Eyebrow tone="rose">{isVersionB ? "Coming soon" : "The big day"}</Eyebrow>
                 <h2 className="font-display text-4xl md:text-5xl text-foreground mt-3 leading-[1.05]">
-                  Awards date is coming
+                  {isVersionB ? VOTING_SOON_HEADLINE : "Awards date is coming"}
                 </h2>
                 <p className="text-muted-foreground text-lg mt-4 max-w-xl mx-auto lg:mx-0">
-                  Winners are crowned live on {AWARDS_DATE} from {AWARDS_START_TIME} at Glorius Gospel Centre Church, Kitengela.
+                  {isVersionB
+                    ? "Voting is starting soon. Votes will be paid for through the same M-Pesa channels as always. Nominations are open now, and the awards date and venue will be announced soon."
+                    : `Winners are crowned live on ${AWARDS_DATE} from ${AWARDS_START_TIME} at Glorius Gospel Centre Church, Kitengela.`}
                 </p>
                 <div className="mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-3 text-foreground/85 font-semibold">
-                  <span className="inline-flex items-center gap-2"><MapPin className="w-5 h-5 text-accent" /> Glorius Gospel Centre Church, Kitengela</span>
-                  <span className="inline-flex items-center gap-2"><CalendarDays className="w-5 h-5 text-accent" /> Starts {AWARDS_START_TIME}</span>
+                  {isVersionB ? (
+                    <>
+                      <span className="inline-flex items-center gap-2"><Smartphone className="w-5 h-5 text-accent" /> Same M-Pesa channels</span>
+                      <span className="inline-flex items-center gap-2"><CalendarDays className="w-5 h-5 text-accent" /> Voting starts soon</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="inline-flex items-center gap-2"><MapPin className="w-5 h-5 text-accent" /> Glorius Gospel Centre Church, Kitengela</span>
+                      <span className="inline-flex items-center gap-2"><CalendarDays className="w-5 h-5 text-accent" /> Starts {AWARDS_START_TIME}</span>
+                    </>
+                  )}
                 </div>
               </div>
               {/* Awards-date card: the date is known, so this shows the trophy and
@@ -493,25 +564,36 @@ export default function Home() {
                   <path d="M48 22l3.2 6.5 7.2 1-5.2 5 1.3 7.1L48 38.3l-6.5 3.3 1.3-7.1-5.2-5 7.2-1L48 22z" fill="#7A4A0B" fillOpacity="0.35" />
                 </svg>
 
-                <p className="relative font-display text-6xl text-foreground leading-none mt-1 mb-2">{AwardsDay}</p>
-                <p className="relative text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground">{AwardsMonthYear}</p>
+                {isVersionB ? (
+                  <>
+                    <p className="relative font-display text-4xl text-foreground leading-none mt-1 mb-2">Voting starts</p>
+                    <p className="relative text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground">Soon</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="relative font-display text-6xl text-foreground leading-none mt-1 mb-2">{AwardsDay}</p>
+                    <p className="relative text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground">{AwardsMonthYear}</p>
+                  </>
+                )}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {phase === "pre" && <NominationShareBanner />}
+      {phase === "pre" && <NominationShareBanner versionB={isVersionB} />}
 
       {/* ═══════════ HOW IT WORKS ═══════════ */}
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-10">
             <Eyebrow>Three steps</Eyebrow>
-            <h2 className="font-display text-4xl md:text-5xl text-foreground mt-3">How voting works</h2>
+            <h2 className="font-display text-4xl md:text-5xl text-foreground mt-3">
+              {isVersionB ? "How it works" : "How voting works"}
+            </h2>
           </div>
           <div className="grid md:grid-cols-3 gap-5">
-            {HOW_STEPS.map((s, i) => (
+            {(isVersionB ? HOW_STEPS_B : HOW_STEPS).map((s, i) => (
               <div
                 key={s.title}
                 className="group relative rounded-[1.75rem] border border-white/8 bg-white/[0.03] p-7 transition hover:bg-white/[0.06]"
@@ -551,7 +633,7 @@ export default function Home() {
                   : !capacityData
                   ? "Loading categories…"
                   : activeCategories.length > 0
-                  ? `${activeCategories.length} live ${activeCategories.length === 1 ? "category" : "categories"}`
+                  ? `${activeCategories.length} ${isVersionB ? "" : "live "}${activeCategories.length === 1 ? "category" : "categories"}`
                   : "Categories appear here once nominees are approved"}
               </p>
               <form
@@ -649,10 +731,12 @@ export default function Home() {
             <div className="relative z-10 px-8 py-14 md:px-14 text-center">
               <Eyebrow tone="jade">Every vote counts</Eyebrow>
               <h2 className="font-display text-4xl md:text-5xl text-foreground mt-3 mb-4 max-w-3xl mx-auto leading-[1.05]">
-                Kenya decides. Ten shillings at a time.
+                {isVersionB ? "Nominations are open. Voting starts soon." : "Kenya decides. Ten shillings at a time."}
               </h2>
               <p className="text-muted-foreground text-lg max-w-2xl mx-auto mb-8">
-                Support the artists who carry Kenyan music, media and culture. Voting closes on {VOTING_CLOSE_DATE}.
+                {isVersionB
+                  ? "Support the artists who carry Kenyan music, media and culture. Votes will be paid for through the same M-Pesa channels once voting opens."
+                  : `Support the artists who carry Kenyan music, media and culture. Voting closes on ${VOTING_CLOSE_DATE}.`}
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <button

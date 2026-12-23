@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Trophy, Flame, Zap, CheckCircle2, Circle, ChevronRight } from "lucide-react";
+import { Trophy, Flame, Zap, CheckCircle2, Circle, ChevronRight, Clock } from "lucide-react";
 import { VOTING_START, VOTING_PUBLIC_END, AWARDS_DATE, getVotingPhase } from "@/hooks/use-voting-status";
+import { useSiteVersion } from "@/hooks/use-site-version";
+import { VOTING_SOON_HEADLINE, VOTING_SOON_TEXT } from "@shared/edition";
 import {
   AWARDS_DATE_SHORT,
   AWARDS_START_TIME,
@@ -139,6 +141,7 @@ function Timeline({ phase }: { phase: "pre" | "open" }) {
 }
 
 export function Countdown() {
+  const { isVersionB } = useSiteVersion();
   const [phase, setPhase] = useState(getVotingPhase);
   const [time, setTime] = useState(() =>
     getTimeLeft(phase === "pre" ? VOTING_START : VOTING_PUBLIC_END)
@@ -152,6 +155,31 @@ export function Countdown() {
     }, 1000);
     return () => clearInterval(timer);
   }, []);
+
+  // Version B: the new awards edition is preparing to open voting. No countdown
+  // date has been announced yet, so show a clear "starting soon" card instead.
+  if (isVersionB) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-col items-center gap-4 py-4 text-center"
+        data-testid="countdown-voting-soon"
+      >
+        <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-orange-500/10 border border-orange-500/25">
+          <Clock className="w-4 h-4 text-orange-400" />
+          <span className="font-display text-[11px] tracking-[0.22em] text-orange-300 uppercase">
+            {VOTING_SOON_HEADLINE}
+          </span>
+        </div>
+        <p className="font-display text-3xl sm:text-4xl text-foreground">Voting is starting soon</p>
+        <p className="text-muted-foreground text-sm max-w-md leading-relaxed">{VOTING_SOON_TEXT}</p>
+        <p className="text-muted-foreground text-xs uppercase tracking-widest font-bold">
+          Nominations are open now
+        </p>
+      </motion.div>
+    );
+  }
 
   if (phase === "closed") {
     return (

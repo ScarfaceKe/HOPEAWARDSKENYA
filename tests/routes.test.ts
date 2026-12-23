@@ -479,3 +479,24 @@ test("SECURITY: alert and audit endpoints require an admin session", async () =>
   assert.equal((await get("/api/admin/2fa")).status, 401);
   assert.equal((await get("/api/admin/pending-payments")).status, 401);
 });
+
+test("SITE EDITION: public mode endpoint answers, and switching is admin-only and validated", async () => {
+  // With no database the safe default is Version A (the current edition).
+  const mode = await get("/api/site-mode");
+  assert.equal(mode.status, 200);
+  assert.deepEqual(await mode.json(), { version: "A" });
+
+  // Anonymous and CSRF-free writes are refused before storage is reached.
+  const anonymous = await post("/api/admin/site-version", { version: "B" });
+  assert.equal(anonymous.status, 403);
+
+  const { cookie, csrfToken } = await signIn();
+  const headers = { cookie, "x-csrf-token": csrfToken };
+  const bad = await post("/api/admin/site-version", { version: "C" }, headers);
+  assert.equal(bad.status, 400);
+
+  // Version A keeps the normal payment path: the Version B "starting soon"
+  // refusal (403) must not appear while the site is on Version A.
+  const pay = await post("/api/megapay/initialize", { artistId: 1, votesAdded: 1, phone: "0712345678" });
+  assert.notEqual(pay.status, 403);
+});

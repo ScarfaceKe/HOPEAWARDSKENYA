@@ -4,8 +4,9 @@
 // Keeping this in `shared` means the category page, the meta description and
 // the discovery filters all read from the same text instead of drifting.
 
-import { CATEGORIES, CATEGORY_CAP, type CategoryId } from "./schema";
+import { CATEGORIES, CATEGORIES_B, CATEGORY_CAP } from "./schema";
 import { EDITION, EDITION_YEAR, VOTE_PRICE_KES } from "./site";
+import { VERSION_B_EDITION } from "./edition";
 import { VOTING_OPEN_TEXT, VOTING_CLOSE_TEXT } from "./dates";
 
 /** Filter chips shown on the discovery page. `id` is what categories tag with. */
@@ -309,6 +310,91 @@ const META: Record<string, CategoryMeta> = {
   "charity-group": {
     intro: "Charity groups and community organisations serving Kenyans — honoured for their impact.",
   },
+  // ── Version B: non-gospel music awards ────────────────────────────────────
+  "artist-of-the-year": {
+    intro: "The biggest title of the night: the Kenyan artist who owned the year across every genre.",
+  },
+  "song-of-the-year": {
+    intro: "The one song that defined the year in Kenyan music — writing, production and reach together.",
+  },
+  "album-ep-of-the-year": {
+    intro: "For the strongest full project of the year, whether an album or an EP.",
+  },
+  "best-male-artist": {
+    intro: "The year's outstanding male recording artist, judged on output and impact.",
+  },
+  "best-female-artist": {
+    intro: "The year's outstanding female recording artist, judged on output and impact.",
+  },
+  "best-new-artist": {
+    intro: "For the freshest voice in Kenyan music whose first releases made real noise this year.",
+  },
+  "best-collaboration": {
+    intro: "For the feature, link-up or remix that blended two or more artists into one hit.",
+  },
+  "best-live-performer": {
+    intro: "The artist who owns a stage — festivals, concerts and club nights included.",
+  },
+  "most-viral-song": {
+    intro: "The song that took over timelines, trends and dance challenges across Kenya.",
+  },
+  "best-fan-base": {
+    intro: "For the fanbase that shows up hardest for its favourite artist all year round.",
+  },
+  "best-hip-hop-artist": {
+    intro: "Kenyan hip hop at its sharpest — bars, flow and records that moved the culture.",
+  },
+  "best-afrobeat-artist": {
+    intro: "For the artist carrying Kenyan afrobeats to dance floors at home and abroad.",
+  },
+  "best-rnb-soul-artist": {
+    intro: "Smooth vocals and honest writing — the best of Kenyan R&B and soul.",
+  },
+  "best-gengetone-arbantone-artist": {
+    intro: "The street sound of the year: gengetone and arbantone artists who set the tempo.",
+  },
+  "best-ohangla-artist": {
+    intro: "For the Ohangla artist whose shows and releases carried the rhythm furthest this year.",
+  },
+  "best-ohangla-song": {
+    intro: "The Ohangla song of the year — the one that filled weddings, clubs and celebrations.",
+  },
+  "best-upcoming-teen-artist": {
+    intro: "For the teenage and breakthrough artists already competing with the big names.",
+  },
+  "best-music-video": {
+    intro: "Judged on concept, direction, colour and story — the best Kenyan music video of the year.",
+  },
+  "best-producer": {
+    intro: "The beatmaker behind the year's biggest records — the name after the artist's on the track.",
+  },
+  "best-songwriter": {
+    intro: "For the writer behind the lyrics, whether credited or singing the song themselves.",
+  },
+  "best-dj": {
+    intro: "Kenya's finest selectors — club residents, radio mixers and event DJs.",
+  },
+  "best-guitarist-b": {
+    intro: "For the guitarist whose playing lifted Kenyan records and live shows this year.",
+  },
+  "best-lead-guitarist": {
+    intro: "The lead guitar lines that make Kenyan songs instantly recognisable.",
+  },
+  "best-bass-guitarist": {
+    intro: "For the bassists who hold down the groove in studios and on stage.",
+  },
+  "best-acoustic-guitarist": {
+    intro: "Stripped-back strings — the best acoustic guitarist of the year.",
+  },
+  "best-group-band": {
+    intro: "For the bands and groups making Kenyan music together, from live acts to studio collectives.",
+  },
+  "best-dance-choreography": {
+    intro: "The dancers and choreographers behind the year's most memorable routines.",
+  },
+  "lifetime-achievement-award": {
+    intro: "A special honour for an artist whose career shaped Kenyan music over many years.",
+  },
 };
 
 /** Group-level context, used to give every category page a unique intro body. */
@@ -329,6 +415,14 @@ const GROUP_CONTEXT: Record<string, string> = {
     "Kenya is bigger than Nairobi, and these categories make sure every region gets its own podium.",
   "Special Recognition":
     "Not every contribution fits a genre. These awards recognise service, longevity and community impact.",
+  "Genre Awards":
+    "Every genre gets its own podium, from hip hop and afrobeats to Ohangla and gengetone.",
+  "Craft & Production":
+    "The people behind the record: directors, producers, writers and DJs who shape how a song is heard and seen.",
+  "Instrumentalists":
+    "The players whose instruments carry the song — from lead guitar to bass and acoustic strings.",
+  "Performance & Groups":
+    "Kenyan music is often a team effort, and these awards honour the bands, groups and dancers who share the stage.",
 };
 
 export function categoryIntro(categoryId: string): string {
@@ -343,18 +437,31 @@ export function categoriesWithTag(tag: DiscoveryTagId): string[] {
   return CATEGORIES.filter((c) => categoryTags(c.id).includes(tag)).map((c) => c.id);
 }
 
+/** Every category id in either edition, for version-aware lookups. */
+const ALL_CATEGORIES: readonly { id: string; name: string; group: string }[] = [...CATEGORIES, ...CATEGORIES_B];
+
+function findCategory(categoryId: string) {
+  return ALL_CATEGORIES.find((c) => c.id === categoryId);
+}
+
+function isVersionBCategory(categoryId: string): boolean {
+  return CATEGORIES_B.some((c) => c.id === categoryId);
+}
+
 /**
  * A 2–3 sentence intro paragraph for a category page: what the category is,
  * where it sits in the edition, and how the winner is decided.
  */
 export function categorySummary(categoryId: string): string {
-  const cat = CATEGORIES.find((c) => c.id === categoryId);
+  const cat = findCategory(categoryId);
   const intro = categoryIntro(categoryId);
   if (!cat || !intro) return "";
   const context = GROUP_CONTEXT[cat.group] ?? "";
-  const mechanics =
-    `Fans decide it: each category publishes up to ${CATEGORY_CAP} nominees for the ${EDITION_YEAR} edition, ` +
-    `voting runs ${VOTING_OPEN_TEXT} until ${VOTING_CLOSE_TEXT}, and a vote costs KES ${VOTE_PRICE_KES} on M-Pesa.`;
+  const mechanics = isVersionBCategory(categoryId)
+    ? `Fans decide it: each category publishes up to ${CATEGORY_CAP} nominees, voting starts soon, ` +
+      `and a vote costs KES ${VOTE_PRICE_KES} on M-Pesa through the same payment channels.`
+    : `Fans decide it: each category publishes up to ${CATEGORY_CAP} nominees for the ${EDITION_YEAR} edition, ` +
+      `voting runs ${VOTING_OPEN_TEXT} until ${VOTING_CLOSE_TEXT}, and a vote costs KES ${VOTE_PRICE_KES} on M-Pesa.`;
   return [intro, context, mechanics].filter(Boolean).join(" ");
 }
 
@@ -362,10 +469,13 @@ export function categorySummary(categoryId: string): string {
 export function categoryMetaDescription(categoryId: string): string {
   const intro = categoryIntro(categoryId);
   if (!intro) return "";
-  return `${intro} ${CATEGORIES.find((c) => c.id === categoryId)?.name ?? ""} — Hope Awards Kenya, ${EDITION}.`.trim();
+  const edition = isVersionBCategory(categoryId) ? VERSION_B_EDITION : EDITION;
+  return `${intro} ${findCategory(categoryId)?.name ?? ""} — Hope Awards Kenya, ${edition}.`.trim();
 }
 
-/** Every category id that has intro copy, for tests and coverage checks. */
-export function categoriesMissingIntro(): CategoryId[] {
-  return CATEGORIES.filter((c) => !META[c.id]?.intro).map((c) => c.id as CategoryId);
+/** Every category id that is missing intro copy, for tests and coverage checks. */
+export function categoriesMissingIntro(): string[] {
+  return [...CATEGORIES, ...CATEGORIES_B]
+    .filter((c) => !META[c.id]?.intro)
+    .map((c) => c.id as string);
 }
