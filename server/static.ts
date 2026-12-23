@@ -24,9 +24,10 @@ export function serveStatic(app: Express) {
    */
   app.use(
     express.static(distPath, {
-      // Routing is deliberately unchanged (the shell still comes from here for
-      // `/`): during a live voting window the only thing worth touching is the
-      // cache lifetime, not which handler answers the front page.
+      // Let the shell handler below answer `/` too, so the edition script is
+      // injected there as well as on client-side routes. Assets still come
+      // straight from this middleware.
+      index: false,
       setHeaders: (res, filePath) => {
         if (filePath.includes(`${path.sep}assets${path.sep}`)) {
           res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
