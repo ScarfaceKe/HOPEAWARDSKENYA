@@ -15,6 +15,8 @@ import {
   PAYMENT_CLAIM_WINDOW_DAYS,
   LEGAL_LAST_UPDATED,
 } from "@shared/site";
+import { VERSION_B_EDITION } from "@shared/edition";
+import { usePageSiteVersion } from "@/hooks/use-site-version";
 
 const SECTIONS = [
   { id: "scope", label: "1. These terms" },
@@ -32,16 +34,18 @@ const SECTIONS = [
 ];
 
 export default function Terms() {
+  const isVersionB = usePageSiteVersion() === "B";
+  const edition = isVersionB ? VERSION_B_EDITION : EDITION;
   return (
     <LegalLayout
       icon="file"
-      eyebrow={`${EDITION} · Voting terms`}
+      eyebrow={`${edition} · Voting terms`}
       title="TERMS &"
       highlight="CONDITIONS"
       sections={SECTIONS}
       lead={
         <>
-          The rules for taking part in <strong>Hope Awards Kenya {EDITION}</strong>: nominating, voting, paying for
+          The rules for taking part in <strong>Hope Awards Kenya {edition}</strong>: nominating, voting, paying for
           votes and attending the awards. Nominating and reading are free; the only thing you pay for is a vote.
         </>
       }
@@ -95,22 +99,47 @@ export default function Terms() {
 
       <section id="schedule" className="scroll-mt-28">
         <h2>3. Key dates for the 2026 season</h2>
-        <ul>
-          <li>
-            <strong>Voting opens:</strong> {VOTING_OPEN_TEXT}.
-          </li>
-          <li>
-            <strong>Voting closes:</strong> {VOTING_CLOSE_TEXT}.
-          </li>
-          <li>
-            <strong>Awards date:</strong> {AWARDS_DATE}, from {AWARDS_START_TIME}, at {AWARDS_VENUE}.
-          </li>
-        </ul>
-        <p>
-          Our systems open and close voting on East Africa Time, so a vote that arrives after the closing time cannot be
-          counted. We may extend, pause or reschedule — including where a category needs more nominees — and we publish
-          any change here and on our social pages.
-        </p>
+        {isVersionB ? (
+          <>
+            <ul>
+              <li>
+                <strong>Nominations:</strong> open now.
+              </li>
+              <li>
+                <strong>Voting:</strong> starts soon. Votes will be paid for through the same M-Pesa channels, at{" "}
+                {VOTE_PRICE_KES} KES per vote.
+              </li>
+              <li>
+                <strong>Awards date:</strong> to be announced.
+              </li>
+            </ul>
+            <p>
+              We publish the voting window, awards date and venue here and on our social pages as soon as they are
+              confirmed. Our systems open and close voting on East Africa Time, so a vote that arrives after the closing
+              time cannot be counted. We may change the schedule — including where a category needs more nominees — and
+              we publish any change here and on our social pages.
+            </p>
+          </>
+        ) : (
+          <>
+            <ul>
+              <li>
+                <strong>Voting opens:</strong> {VOTING_OPEN_TEXT}.
+              </li>
+              <li>
+                <strong>Voting closes:</strong> {VOTING_CLOSE_TEXT}.
+              </li>
+              <li>
+                <strong>Awards date:</strong> {AWARDS_DATE}, from {AWARDS_START_TIME}, at {AWARDS_VENUE}.
+              </li>
+            </ul>
+            <p>
+              Our systems open and close voting on East Africa Time, so a vote that arrives after the closing time cannot be
+              counted. We may extend, pause or reschedule — including where a category needs more nominees — and we publish
+              any change here and on our social pages.
+            </p>
+          </>
+        )}
       </section>
 
       <section id="nominations" className="scroll-mt-28">
@@ -136,6 +165,12 @@ export default function Terms() {
 
       <section id="voting" className="scroll-mt-28">
         <h2>5. How voting works</h2>
+        {isVersionB && (
+          <p>
+            <strong>Voting starts soon.</strong> No votes are charged until voting opens; when it does, it works as
+            below.
+          </p>
+        )}
         <p>
           Voting is a paid public poll — <strong>1 vote = {VOTE_PRICE_KES} KES</strong> — and it is not a lottery or
           raffle: you are paying to support a nominee, and no prize goes to voters.
@@ -232,7 +267,17 @@ export default function Terms() {
           Kenyan law.
         </p>
         <p>
-          Winners are announced at {AWARDS_VENUE} on {AWARDS_DATE} from {AWARDS_START_TIME}. Attendance details are published closer to the time;
+          {isVersionB ? (
+            <>
+              Winners are announced on the {edition} awards date, at the venue published on this site. Attendance details
+              are published closer to the time;
+            </>
+          ) : (
+            <>
+              Winners are announced at {AWARDS_VENUE} on {AWARDS_DATE} from {AWARDS_START_TIME}. Attendance details are
+              published closer to the time;
+            </>
+          )}{" "}
           travel, accommodation and wardrobe are your own cost, and trophies and awards have no cash equivalent (any
           partner prize carries its own terms). A winner who cannot attend collects the trophy from our Nairobi office
           within 90 days, or pays for courier.
@@ -247,7 +292,7 @@ export default function Terms() {
         <h2>10. Your content, and our brand</h2>
         <p>
           You keep ownership of everything you submit. By submitting it you give us a free, non-exclusive licence to
-          publish, crop and share it with the {EDITION} and future editions — nominee pages, share links, our social
+          publish, crop and share it with the {edition} and future editions — nominee pages, share links, our social
           accounts, media coverage and the Hall of Fame archive. You confirm you have the right to send it and that
           anyone shown has agreed.
         </p>

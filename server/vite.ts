@@ -5,7 +5,8 @@ import viteConfig from "../vite.config";
 import fs from "fs";
 import path from "path";
 import { nanoid } from "nanoid";
-import { getOgOverrideForUrl, applyOgOverride } from "./og-tags";
+import { getOgOverrideForUrl, applyOgOverride, applyEditionShell } from "./og-tags";
+import { getSiteVersion } from "./site-mode";
 
 const viteLogger = createLogger();
 
@@ -50,8 +51,14 @@ export async function setupVite(server: Server, app: Express) {
         `src="/src/main.tsx?v=${nanoid()}"`,
       );
       let page = await vite.transformIndexHtml(url, template);
-      const og = await getOgOverrideForUrl(url);
+      const edition = await getSiteVersion();
+      page = applyEditionShell(page, edition);
+      const og = await getOgOverrideForUrl(url, edition);
       if (og) page = applyOgOverride(page, og);
+      page = page.replace(
+        "</head>",
+        `<script>window.__SITE_VERSION__=${JSON.stringify(edition)}</script></head>`,
+      );
       res.status(200).set({ "Content-Type": "text/html" }).end(page);
     } catch (e) {
       vite.ssrFixStacktrace(e as Error);

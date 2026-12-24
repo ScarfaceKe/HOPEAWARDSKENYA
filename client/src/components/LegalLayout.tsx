@@ -3,6 +3,8 @@ import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowLeft, FileText, Info, MessageCircle, ShieldCheck, Sparkles, Vote } from "lucide-react";
 import { SUPPORT_WHATSAPP, LEGAL_LAST_UPDATED, EDITION, EDITION_YEAR } from "@shared/site";
+import { VERSION_B_EDITION } from "@shared/edition";
+import { usePageSiteVersion } from "@/hooks/use-site-version";
 
 export type LegalSection = { id: string; label: string };
 
@@ -39,6 +41,7 @@ export function LegalLayout({
   children,
 }: LegalLayoutProps) {
   const Icon = ICONS[icon];
+  const edition = usePageSiteVersion() === "B" ? VERSION_B_EDITION : EDITION;
 
   // In-page jumps are handled manually: wouter treats the URL hash as part of
   // the location, and the router's ScrollToTop would otherwise fire on every
@@ -83,7 +86,7 @@ export function LegalLayout({
             <div className="text-muted-foreground text-base sm:text-lg leading-relaxed max-w-3xl">{lead}</div>
 
             <p className="text-xs text-muted-foreground/70 mt-6 uppercase tracking-widest font-semibold">
-              {EDITION} · {EDITION_YEAR} · Effective {LEGAL_LAST_UPDATED}
+              {edition} · {EDITION_YEAR} · Effective {LEGAL_LAST_UPDATED}
             </p>
           </motion.div>
         </div>

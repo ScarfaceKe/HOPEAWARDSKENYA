@@ -16,6 +16,16 @@ export function parseSiteVersion(value: unknown): SiteVersion {
 /** Edition label shown on Version B surfaces (Version A keeps "3rd Edition"). */
 export const VERSION_B_EDITION = "4th Edition";
 
+/** Display label for each edition, used by titles, meta tags and legal pages. */
+export const EDITION_LABELS: Record<SiteVersion, string> = {
+  A: "3rd Edition",
+  B: VERSION_B_EDITION,
+};
+
+export function editionLabel(version: SiteVersion): string {
+  return EDITION_LABELS[version];
+}
+
 /** Public version labels for the admin switch. */
 export const SITE_VERSION_LABELS: Record<SiteVersion, string> = {
   A: "Version A — Current awards (gospel music & creatives)",

@@ -2,6 +2,8 @@ import { Link } from "wouter";
 import { Lock, Cookie } from "lucide-react";
 import { LegalLayout } from "@/components/LegalLayout";
 import { SUPPORT_PHONE_DISPLAY, SUPPORT_WHATSAPP, LEGAL_LAST_UPDATED, EDITION, PAYMENT_PROVIDER, PENDING_PAYMENT_RETENTION_DAYS } from "@shared/site";
+import { VERSION_B_EDITION } from "@shared/edition";
+import { usePageSiteVersion } from "@/hooks/use-site-version";
 
 const ODPC_URL = "https://www.odpc.go.ke/";
 const ODPC_COMPLAINT_URL = "https://www.odpc.go.ke/file-a-complaint/";
@@ -57,10 +59,11 @@ const COLLECTION = [
 ];
 
 export default function Privacy() {
+  const edition = usePageSiteVersion() === "B" ? VERSION_B_EDITION : EDITION;
   return (
     <LegalLayout
       icon="shield"
-      eyebrow={`${EDITION} · Your data`}
+      eyebrow={`${edition} · Your data`}
       title="PRIVACY"
       highlight="POLICY"
       sections={SECTIONS}
@@ -90,7 +93,7 @@ export default function Privacy() {
       <section id="who" className="scroll-mt-28">
         <h2>1. Who we are</h2>
         <p>
-          1.1 The data controller is <strong>Hope Awards Kenya</strong> — the organising team behind the {EDITION} of the
+          1.1 The data controller is <strong>Hope Awards Kenya</strong> — the organising team behind the {edition} of the
           awards, based in Nairobi, Kenya. “We”, “us” and “our” in this policy mean that team.
         </p>
         <p>

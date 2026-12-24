@@ -47,6 +47,7 @@ export default function About() {
   const { categories } = useCategories();
   const { isVersionB } = useVotingStatus();
   const groupCount = new Set(categories.map((c) => c.group)).size;
+  const edition = isVersionB ? VERSION_B_EDITION : EDITION;
   const editionLabel = isVersionB ? `${VERSION_B_EDITION} · Kenya` : `${EDITION} · 2026 · Nairobi, Kenya`;
 
   return (
@@ -59,7 +60,7 @@ export default function About() {
       lead={
         <>
           Hope Awards Kenya is a fan-voted celebration of Kenyan music, media and creativity, now in its{" "}
-          <strong>{EDITION}</strong>. Artists, DJs, MCs, dancers, comedians, producers, presenters, designers and the
+          <strong>{edition}</strong>. Artists, DJs, MCs, dancers, comedians, producers, presenters, designers and the
           crews behind them are put forward by their own communities, published as nominees, and then voted for by the
           fans — one paid vote at a time — until the winners are revealed on the awards date.
         </>

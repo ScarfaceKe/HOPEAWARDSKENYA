@@ -35,3 +35,12 @@ export function useSiteVersion() {
   const version: SiteVersion = parseSiteVersion(query.data?.version ?? injected);
   return { version, isVersionB: version === "B", isLoading: query.isLoading };
 }
+
+/**
+ * The edition the server wrote into this page's HTML. Use it for page-level
+ * labels that must render without the live site-mode request (for example the
+ * legal pages rendered on their own in tests).
+ */
+export function usePageSiteVersion(): SiteVersion {
+  return parseSiteVersion(initialVersion());
+}

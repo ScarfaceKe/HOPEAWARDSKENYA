@@ -1,7 +1,7 @@
 import express, { type Express } from "express";
 import fs from "fs";
 import path from "path";
-import { getOgOverrideForUrl, applyOgOverride } from "./og-tags";
+import { getOgOverrideForUrl, applyOgOverride, applyEditionShell } from "./og-tags";
 import { getSiteVersion } from "./site-mode";
 
 export function serveStatic(app: Express) {
@@ -43,11 +43,14 @@ export function serveStatic(app: Express) {
     try {
       const indexPath = path.resolve(distPath, "index.html");
       let html = await fs.promises.readFile(indexPath, "utf-8");
-      const og = await getOgOverrideForUrl(req.originalUrl);
+      // The active edition decides the page title, meta tags and link preview
+      // text, so read it before the shell is touched.
+      const edition = await getSiteVersion();
+      html = applyEditionShell(html, edition);
+      const og = await getOgOverrideForUrl(req.originalUrl, edition);
       if (og) html = applyOgOverride(html, og);
       // Tell the app which edition is live before the first paint, so a Version
       // B visitor never sees the Version A page flash (and vice versa).
-      const edition = await getSiteVersion();
       html = html.replace(
         "</head>",
         `<script>window.__SITE_VERSION__=${JSON.stringify(edition)}</script></head>`,
