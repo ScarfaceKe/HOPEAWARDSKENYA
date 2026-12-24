@@ -6,6 +6,7 @@ import { Search, X, Sparkles, Loader2, Trophy, MapPin, Send, ArrowUpRight } from
 import type { ArtistResponse } from "@shared/routes";
 import { DISCOVERY_TAGS } from "@shared/categoryContent";
 import { ArtistCard } from "@/components/ArtistCard";
+import { EditionAClosed } from "@/components/EditionAClosed";
 import { useCategories } from "@/hooks/use-categories";
 import { useVotingStatus } from "@/hooks/use-voting-status";
 
@@ -72,6 +73,9 @@ export default function Discover() {
     staleTime: 30_000,
     placeholderData: keepPreviousData,
   });
+
+  // Version A is finished: its nominees are not listed. Only the Hall of Fame shows them.
+  if (!isVersionB) return <EditionAClosed />;
 
   const hasFilters = Boolean(q || tag || group || sort === "newest");
   const resetAll = () => {

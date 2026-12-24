@@ -5,7 +5,7 @@ import logoImg from "/images/logo.png";
 import { useVotingStatus } from "@/hooks/use-voting-status";
 
 export function Navbar() {
-  const { votingPre, votingOpen } = useVotingStatus();
+  const { votingPre, votingOpen, isVersionB } = useVotingStatus();
   return (
     <nav className="sticky top-0 z-50 w-full bg-background" style={{ boxShadow: "0 1px 0 rgba(255,255,255,0.06)" }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -29,15 +29,21 @@ export function Navbar() {
           </Link>
 
           <div className="flex items-center gap-6">
-            <Link href="/" className="hidden md:flex items-center gap-2 text-muted-foreground hover:text-white transition-colors font-semibold uppercase tracking-wide text-sm cursor-pointer" data-testid="link-categories">
-              <LayoutGrid className="w-4 h-4" />
-              Categories
-            </Link>
+            {/* Version A is finished: its nominee pages are closed, so the two
+                links that open them are hidden. Only the Hall of Fame remains. */}
+            {isVersionB && (
+              <>
+                <Link href="/" className="hidden md:flex items-center gap-2 text-muted-foreground hover:text-white transition-colors font-semibold uppercase tracking-wide text-sm cursor-pointer" data-testid="link-categories">
+                  <LayoutGrid className="w-4 h-4" />
+                  Categories
+                </Link>
 
-            <Link href="/discover" className="hidden md:flex items-center gap-2 text-muted-foreground hover:text-white transition-colors font-semibold uppercase tracking-wide text-sm cursor-pointer" data-testid="link-find-nominee">
-              <Search className="w-4 h-4" />
-              Find a nominee
-            </Link>
+                <Link href="/discover" className="hidden md:flex items-center gap-2 text-muted-foreground hover:text-white transition-colors font-semibold uppercase tracking-wide text-sm cursor-pointer" data-testid="link-find-nominee">
+                  <Search className="w-4 h-4" />
+                  Find a nominee
+                </Link>
+              </>
+            )}
 
             <Link href="/about" className="hidden md:flex items-center gap-2 text-muted-foreground hover:text-white transition-colors font-semibold uppercase tracking-wide text-sm cursor-pointer" data-testid="link-about">
               <Info className="w-4 h-4" />

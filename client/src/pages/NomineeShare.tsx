@@ -10,6 +10,7 @@ import { useVotingStatus } from "@/hooks/use-voting-status";
 import { AWARDS_DATE_TIME, VOTING_OPEN_DATE, VOTING_OPEN_KEY_DATE } from "@shared/dates";
 import { VERSION_B_EDITION } from "@shared/edition";
 import { VoteDialog } from "@/components/VoteDialog";
+import { EditionAClosed } from "@/components/EditionAClosed";
 
 type PublicRequest = {
   id: number;
@@ -38,6 +39,9 @@ export default function NomineeShare() {
     },
     enabled: !!id,
   });
+
+  // Version A is finished: its nominees are not listed. Only the Hall of Fame shows them.
+  if (!isVersionB) return <EditionAClosed />;
 
   if (isLoading) {
     return (

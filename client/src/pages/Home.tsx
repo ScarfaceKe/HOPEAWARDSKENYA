@@ -307,7 +307,9 @@ export default function Home() {
 
   const facts = [
     { icon: Trophy,       label: "Categories",     value: capacityData ? `${capacityData.length}` : "60+" },
-    { icon: Star,         label: "Nominees live",  value: capacityData ? `${activeCategories.reduce((a: number, c: any) => a + (categoryCounts[c.id] ?? 0), 0)}` : "—" },
+    isVersionB
+      ? { icon: Star, label: "Nominees live", value: capacityData ? `${activeCategories.reduce((a: number, c: any) => a + (categoryCounts[c.id] ?? 0), 0)}` : "—" }
+      : { icon: Trophy, label: "Winners", value: "Hall of Fame" },
     { icon: Vote,         label: "Cost per vote",  value: "10 KES" },
     isVersionB
       ? { icon: CalendarDays, label: "Voting", value: "Starts soon" }
@@ -617,6 +619,7 @@ export default function Home() {
       </section>
 
       {/* ═══════════ CATEGORIES ═══════════ */}
+      {isVersionB ? (
       <section id="categories" className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
@@ -722,6 +725,28 @@ export default function Home() {
           })()}
         </div>
       </section>
+      ) : (
+        // Version A is finished: its nominees are not listed. Only the Hall of Fame shows them.
+        <section className="py-16">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="rounded-[1.75rem] glass px-8 py-12 text-center" data-testid="edition-a-closed">
+              <Trophy className="w-8 h-8 text-primary mx-auto mb-4" />
+              <h2 className="font-display text-3xl text-foreground mb-2">The 3rd Edition has ended</h2>
+              <p className="text-muted-foreground max-w-md mx-auto">
+                Nominees are no longer listed. The winners of the 3rd Edition are in the Hall of Fame.
+              </p>
+              <Link href="/hall-of-fame">
+                <button
+                  data-testid="button-home-hall-of-fame"
+                  className="mt-6 px-7 py-3 rounded-xl bg-gradient-to-r from-[hsl(16,88%,58%)] to-[hsl(340,72%,62%)] text-[hsl(20,40%,8%)] font-display text-lg transition hover:brightness-110 active:scale-95"
+                >
+                  VIEW THE HALL OF FAME
+                </button>
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ═══════════ CLOSING CTA ═══════════ */}
       <section className="pb-20">
@@ -731,22 +756,24 @@ export default function Home() {
             <div className="relative z-10 px-8 py-14 md:px-14 text-center">
               <Eyebrow tone="jade">Every vote counts</Eyebrow>
               <h2 className="font-display text-4xl md:text-5xl text-foreground mt-3 mb-4 max-w-3xl mx-auto leading-[1.05]">
-                {isVersionB ? "Nominations are open. Voting starts soon." : "Kenya decides. Ten shillings at a time."}
+                {isVersionB ? "Nominations are open. Voting starts soon." : "The 3rd Edition is complete."}
               </h2>
               <p className="text-muted-foreground text-lg max-w-2xl mx-auto mb-8">
                 {isVersionB
                   ? "Support the artists who carry Kenyan music, media and culture. Votes will be paid for through the same M-Pesa channels once voting opens."
-                  : `Support the artists who carry Kenyan music, media and culture. Voting closes on ${VOTING_CLOSE_DATE}.`}
+                  : "The winners of the 3rd Edition are in the Hall of Fame."}
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <button
-                  data-testid="button-scroll-categories-results"
-                  onClick={() => document.getElementById('categories')?.scrollIntoView({ behavior: 'smooth' })}
-                  className="w-full sm:w-auto px-9 py-4 rounded-2xl bg-gradient-to-r from-[hsl(16,88%,58%)] to-[hsl(340,72%,62%)] text-[hsl(20,40%,8%)] font-display text-xl shadow-xl shadow-black/40 transition hover:brightness-110 active:scale-95 flex items-center justify-center gap-3"
-                >
-                  <Vote className="w-5 h-5" />
-                  Start voting
-                </button>
+                {isVersionB && (
+                  <button
+                    data-testid="button-scroll-categories-results"
+                    onClick={() => document.getElementById('categories')?.scrollIntoView({ behavior: 'smooth' })}
+                    className="w-full sm:w-auto px-9 py-4 rounded-2xl bg-gradient-to-r from-[hsl(16,88%,58%)] to-[hsl(340,72%,62%)] text-[hsl(20,40%,8%)] font-display text-xl shadow-xl shadow-black/40 transition hover:brightness-110 active:scale-95 flex items-center justify-center gap-3"
+                  >
+                    <Vote className="w-5 h-5" />
+                    Start voting
+                  </button>
+                )}
                 <Link href={phase === "pre" ? "/nominate" : phase === "open" ? "/discover" : "/hall-of-fame"}>
                   <button className="w-full sm:w-auto px-8 py-4 rounded-2xl glass text-foreground font-display text-xl transition hover:bg-white/10 active:scale-95 cursor-pointer flex items-center justify-center gap-3">
                     {phase === "pre" ? (

@@ -1,6 +1,7 @@
 import { useRoute, Link, useLocation } from "wouter";
 import { useArtists } from "@/hooks/use-artists";
 import { ArtistCard } from "@/components/ArtistCard";
+import { EditionAClosed } from "@/components/EditionAClosed";
 import { motion } from "framer-motion";
 import { ArrowLeft, Trophy, Loader2, CheckCircle2 } from "lucide-react";
 import { useCategories } from "@/hooks/use-categories";
@@ -48,7 +49,7 @@ function fireConfetti() {
 export default function CategoryPage() {
   const [, params] = useRoute("/category/:categoryId");
   const categoryId = params?.categoryId || "";
-  const { votingPre, votingClosed } = useVotingStatus();
+  const { votingPre, votingClosed, isVersionB } = useVotingStatus();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
   const [verifying, setVerifying] = useState(false);
@@ -115,6 +116,9 @@ export default function CategoryPage() {
         setLocation(`/category/${categoryId}`, { replace: true });
       });
   }, []);
+
+  // Version A is finished: its nominees are not listed. Only the Hall of Fame shows them.
+  if (!isVersionB) return <EditionAClosed />;
 
   if (verifying) {
     return (

@@ -191,8 +191,7 @@ export default function HallOfFame() {
                           transition={{ delay: gi * 0.08 + wi * 0.05 }}
                           data-testid={`hof-card-${cat.id}`}
                         >
-                          <Link href={`/artist/${winner.id}`}>
-                            <div className="group relative bg-card border border-yellow-500/20 hover:border-yellow-500/50 rounded-2xl overflow-hidden transition-all duration-300 cursor-pointer">
+                          <div className="group relative bg-card border border-yellow-500/20 hover:border-yellow-500/50 rounded-2xl overflow-hidden transition-all duration-300">
                               {/* Crown ribbon */}
                               <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-yellow-500/20 border border-yellow-500/40 backdrop-blur-sm">
                                 <Crown className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" />
@@ -223,8 +222,7 @@ export default function HallOfFame() {
                               </div>
 
                               <div className="h-1 w-full bg-gradient-to-r from-yellow-600 via-amber-400 to-yellow-600 opacity-60 group-hover:opacity-100 transition-opacity" />
-                            </div>
-                          </Link>
+                          </div>
                         </motion.div>
                       );
                     })}

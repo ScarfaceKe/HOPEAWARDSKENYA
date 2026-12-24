@@ -8,6 +8,7 @@ import { useCategories } from "@/hooks/use-categories";
 import { useVotingStatus, AWARDS_DATE } from "@/hooks/use-voting-status";
 import { USSD_SHORTCODE, ussdNomineeCode } from "@shared/site";
 import { VERSION_B_EDITION } from "@shared/edition";
+import { EditionAClosed } from "@/components/EditionAClosed";
 
 export default function ArtistDetail() {
   const [, params] = useRoute("/artist/:id");
@@ -20,6 +21,9 @@ export default function ArtistDetail() {
   const { votingOpen, votingPre, votingClosed, isVersionB } = useVotingStatus();
   const { categoryName: nameOfCategory } = useCategories();
   const editionName = isVersionB ? `Hope Awards Kenya 2026 — ${VERSION_B_EDITION}` : "Hope Awards Kenya 2026";
+
+  // Version A is finished: its nominees are not listed. Only the Hall of Fame shows them.
+  if (!isVersionB) return <EditionAClosed />;
 
   if (isLoading) {
     return (
