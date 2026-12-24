@@ -9,6 +9,7 @@ import { isSongCategory } from "@shared/schema";
 import { useCategories } from "@/hooks/use-categories";
 import { useVotingStatus } from "@/hooks/use-voting-status";
 import { VOTING_OPEN_DATE } from "@shared/dates";
+import { VERSION_B_EDITION } from "@shared/edition";
 
 type CategoryCapacity = {
   id: string;
@@ -26,7 +27,7 @@ export default function NominateArtist() {
   const search = useSearch();
   const { toast } = useToast();
   const { votingPre, votingOpen, votingClosed, isVersionB } = useVotingStatus();
-  const votingOpensLabel = isVersionB ? "when voting starts soon" : VOTING_OPEN_DATE;
+  const votingOpensLabel = isVersionB ? "when voting starts" : VOTING_OPEN_DATE;
   const editionName = isVersionB ? "Hope Awards Kenya" : "Hope Awards Kenya 2026";
   const { categories, getCategory } = useCategories();
   const [isPending, setIsPending] = useState(false);
@@ -327,7 +328,7 @@ export default function NominateArtist() {
       ? (votingOpen
           ? `🏆 Vote for ${subSubject} in the ${subCategoryName} at ${editionName} — voting is OPEN! 1 vote = 10 KES. ${shareUrl}`
           : isVersionB
-          ? `🏆 ${subIsSong ? subSubject + " is" : "I'm"} a Hope Awards Kenya nominee for ${subCategoryName}! Voting starts soon. Bookmark and vote when it goes live: ${shareUrl}`
+          ? `🏆 ${subIsSong ? subSubject + " is" : "I'm"} a Hope Awards Kenya ${VERSION_B_EDITION} nominee for ${subCategoryName}! Voting starts soon. Bookmark and vote when it goes live: ${shareUrl}`
           : `🏆 ${subIsSong ? subSubject + " is" : "I'm"} a Hope Awards Kenya 2026 nominee for ${subCategoryName}! Voting opens ${VOTING_OPEN_DATE}. Bookmark and vote when it goes live: ${shareUrl}`)
       : "";
     const whatsappHref = shareMessage ? `https://wa.me/?text=${encodeURIComponent(shareMessage)}` : "#";
@@ -534,7 +535,9 @@ export default function NominateArtist() {
                   data-testid="input-request-name"
                   placeholder={
                     isSong
-                      ? "e.g. NATAKA TUMBO LA HEKIMA — by Mary Wambui"
+                      ? isVersionB
+                        ? "e.g. SONG TITLE — by Artist Name"
+                        : "e.g. NATAKA TUMBO LA HEKIMA — by Mary Wambui"
                       : "e.g. KHALIGRAPH JONES, DJ AFRO, WELL DONE"
                   }
                   className="w-full bg-black/50 border border-white/10 rounded-xl py-4 px-5 text-white placeholder:text-white/20 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all font-display text-xl"

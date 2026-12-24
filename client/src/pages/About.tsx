@@ -43,10 +43,21 @@ const GROUP_NOTES: { group: string; note: string }[] = [
   { group: "Performance & Groups", note: "Bands, groups and dance/choreography." },
 ];
 
+/** Version B (4th Edition) group notes: no gospel, worship or church wording. */
+const GROUP_NOTES_B: { group: string; note: string }[] = [
+  { group: "Main Awards", note: "Artist of the Year, Song of the Year, Album / EP, male and female artists, new artists, collaborations, live performers, viral songs and fan bases." },
+  { group: "Genre Awards", note: "Hip hop, afrobeat, R&B/soul, gengetone/arbantone, Ohangla and upcoming/teen artists." },
+  { group: "Craft & Production", note: "Music video, producers, songwriters and DJs." },
+  { group: "Instrumentalists", note: "Guitarists — lead, bass and acoustic." },
+  { group: "Performance & Groups", note: "Bands, groups and dance/choreography." },
+  { group: "Special Recognition", note: "Lifetime Achievement Award — a career that shaped Kenyan music." },
+];
+
 export default function About() {
   const { categories } = useCategories();
   const { isVersionB } = useVotingStatus();
   const groupCount = new Set(categories.map((c) => c.group)).size;
+  const groupNotes = isVersionB ? GROUP_NOTES_B : GROUP_NOTES;
   const edition = isVersionB ? VERSION_B_EDITION : EDITION;
   const editionLabel = isVersionB ? `${VERSION_B_EDITION} · Kenya` : `${EDITION} · 2026 · Nairobi, Kenya`;
 
@@ -119,10 +130,20 @@ export default function About() {
           because that work deserves a stage, a trophy and an archive with the name recorded properly.
         </p>
         <p>
-          The awards also exist to widen the definition of “award-winning”. Alongside the biggest songs of the year, a
-          dozen categories go to the people behind the scenes, to regional and mother-tongue artists — Kamba, Kikuyu,
-          Kalenjin, Maa, Swahili, Benga, traditional — and to community figures such as legends, digital evangelists and
-          charity groups.
+          {isVersionB ? (
+            <>
+              The awards also exist to widen the definition of “award-winning”. Alongside the biggest songs of the year,
+              awards go to the people behind the scenes, to artists across every genre and language, and to a Lifetime
+              Achievement honour.
+            </>
+          ) : (
+            <>
+              The awards also exist to widen the definition of “award-winning”. Alongside the biggest songs of the year, a
+              dozen categories go to the people behind the scenes, to regional and mother-tongue artists — Kamba, Kikuyu,
+              Kalenjin, Maa, Swahili, Benga, traditional — and to community figures such as legends, digital evangelists and
+              charity groups.
+            </>
+          )}
         </p>
       </section>
 
@@ -132,19 +153,40 @@ export default function About() {
           Anyone who is shaping Kenyan creative culture in an eligible category, and who is nominated and approved before
           nomination deadlines, can stand for an award. The platform covers:
         </p>
-        <ul>
-          <li>Recording and performing artists, bands, songwriters and worship teams</li>
-          <li>DJs, MCs, hype men, dancers and dance crews</li>
-          <li>Comedians, actors, bloggers, influencers, content creators and TikTok personalities</li>
-          <li>Radio and TV presenters, shows, channels, YouTubers and podcasters</li>
-          <li>Producers, videographers, digital directors, graphic designers and video teams</li>
-          <li>Makeup artists, outfit designers, cake bakers and salonists</li>
-          <li>Event planners, charity groups, digital evangelists and legends of the industry</li>
-        </ul>
+        {isVersionB ? (
+          <ul>
+            <li>Recording and performing artists, bands, songwriters and DJs</li>
+            <li>Male, female, new and upcoming/teen artists</li>
+            <li>Producers, music video directors and video teams</li>
+            <li>Guitarists — lead, bass and acoustic players</li>
+            <li>Groups, bands and dance crews</li>
+            <li>Lifetime achievement honourees and legends of the industry</li>
+          </ul>
+        ) : (
+          <ul>
+            <li>Recording and performing artists, bands, songwriters and worship teams</li>
+            <li>DJs, MCs, hype men, dancers and dance crews</li>
+            <li>Comedians, actors, bloggers, influencers, content creators and TikTok personalities</li>
+            <li>Radio and TV presenters, shows, channels, YouTubers and podcasters</li>
+            <li>Producers, videographers, digital directors, graphic designers and video teams</li>
+            <li>Makeup artists, outfit designers, cake bakers and salonists</li>
+            <li>Event planners, charity groups, digital evangelists and legends of the industry</li>
+          </ul>
+        )}
         <p>
-          Young performers are recognised too — the Junior Artist of the Year category exists for minors, and entries for
-          it must come from a parent or guardian (see the{" "}
-          <Link href="/privacy">Privacy Policy</Link> for how we handle a minor's details).
+          {isVersionB ? (
+            <>
+              Young performers are recognised too — the Best Upcoming / Teen Artist category is open to teenage artists,
+              and entries for a minor must come from a parent or guardian (see the{" "}
+              <Link href="/privacy">Privacy Policy</Link> for how we handle a minor's details).
+            </>
+          ) : (
+            <>
+              Young performers are recognised too — the Junior Artist of the Year category exists for minors, and entries for
+              it must come from a parent or guardian (see the{" "}
+              <Link href="/privacy">Privacy Policy</Link> for how we handle a minor's details).
+            </>
+          )}
         </p>
       </section>
 
@@ -156,7 +198,7 @@ export default function About() {
           separate on purpose: a song award goes to the record, an artist award goes to the person.
         </p>
         <div className="not-prose space-y-3 my-6">
-          {GROUP_NOTES.filter((item) => categories.some((c) => c.group === item.group)).map((item, index) => (
+          {groupNotes.filter((item) => categories.some((c) => c.group === item.group)).map((item, index) => (
             <div key={item.group} className="flex gap-4 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
               <span className="font-display text-lg text-primary/70 leading-none pt-0.5">
                 {String(index + 1).padStart(2, "0")}
@@ -180,15 +222,32 @@ export default function About() {
 
       <section id="regions" className="scroll-mt-28">
         <h2>Kenya's regions and languages, on the same stage</h2>
-        <p>
-          The Regional &amp; Cultural and Special Music groups were built so that a Kamba benga record, a Maa song, a
-          Kikuyu hit, a Kalenjin artist, a Swahili track and the best of Nairobi, Coast, Central, Western and Eastern all
-          get their own category instead of competing for a single “general” slot.
-        </p>
-        <p>
-          That is the whole idea: a fan in Machakos, Kitui, Nakuru, Meru, Kisumu, Mombasa or Nairobi should be able to
-          open this site, find their people already nominated, and put money behind them.
-        </p>
+        {isVersionB ? (
+          <>
+            <p>
+              Kenyan music is bigger than one genre or one city. Artists from every region and language — Kamba benga,
+              Maa, Kikuyu, Kalenjin, Swahili, Ohangla and the best of Nairobi, Coast, Central, Western and Eastern — share
+              the same stage, and every genre, craft and performance gets its own category instead of competing for a
+              single “general” slot.
+            </p>
+            <p>
+              That is the whole idea: a fan in Machakos, Kitui, Nakuru, Meru, Kisumu, Mombasa or Nairobi should be able to
+              open this site, find their people already nominated, and put money behind them.
+            </p>
+          </>
+        ) : (
+          <>
+            <p>
+              The Regional &amp; Cultural and Special Music groups were built so that a Kamba benga record, a Maa song, a
+              Kikuyu hit, a Kalenjin artist, a Swahili track and the best of Nairobi, Coast, Central, Western and Eastern all
+              get their own category instead of competing for a single “general” slot.
+            </p>
+            <p>
+              That is the whole idea: a fan in Machakos, Kitui, Nakuru, Meru, Kisumu, Mombasa or Nairobi should be able to
+              open this site, find their people already nominated, and put money behind them.
+            </p>
+          </>
+        )}
       </section>
 
       <section id="how-it-works" className="scroll-mt-28">
@@ -227,8 +286,9 @@ export default function About() {
           </li>
         </ol>
         <p>
-          Voting opened while nominations were still being processed in previous editions; the same applies for 2026, so a
-          late or waitlisted entry may still be published while voting is already running.
+          {isVersionB
+            ? "Nominations are open now, and voting starts soon. A late or waitlisted entry may still be published before voting starts."
+            : "Voting opened while nominations were still being processed in previous editions; the same applies for 2026, so a late or waitlisted entry may still be published while voting is already running."}
         </p>
       </section>
 
@@ -238,6 +298,11 @@ export default function About() {
           Voting is a paid public poll: <strong>1 vote = {VOTE_PRICE_KES} KES</strong>, paid by M-Pesa. There is no free
           vote, no app to install and no account to create.
         </p>
+        {isVersionB && (
+          <p>
+            Voting starts soon. No votes are charged until voting opens.
+          </p>
+        )}
         <ul>
           <li>Pick your nominee on their page or category page and choose how many votes to buy.</li>
           <li>Enter the Safaricom number that will pay, and confirm the M-Pesa prompt on your phone with your PIN.</li>

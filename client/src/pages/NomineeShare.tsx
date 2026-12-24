@@ -8,6 +8,7 @@ import { isSongCategory } from "@shared/schema";
 import { useCategories } from "@/hooks/use-categories";
 import { useVotingStatus } from "@/hooks/use-voting-status";
 import { AWARDS_DATE_TIME, VOTING_OPEN_DATE, VOTING_OPEN_KEY_DATE } from "@shared/dates";
+import { VERSION_B_EDITION } from "@shared/edition";
 import { VoteDialog } from "@/components/VoteDialog";
 
 type PublicRequest = {
@@ -25,7 +26,7 @@ export default function NomineeShare() {
   const id = params?.id;
   const [copied, setCopied] = useState(false);
   const [isVoteOpen, setIsVoteOpen] = useState(false);
-  const { votingOpen, votingClosed } = useVotingStatus();
+  const { votingOpen, votingClosed, isVersionB } = useVotingStatus();
   const { getCategory } = useCategories();
 
   const { data, isLoading, isError } = useQuery<PublicRequest>({
@@ -77,7 +78,9 @@ export default function NomineeShare() {
   const canVote = votingOpen && artistId !== null;
   const subject = isSong ? `the song "${data.name}"` : data.name;
   const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/n/${data.id}` : `/n/${data.id}`;
-  const shareMessage = votingOpen
+  const shareMessage = isVersionB
+    ? `🏆 ${isSong ? `${subject} is` : "I'm"} a Hope Awards Kenya ${VERSION_B_EDITION} nominee for ${categoryName}! Voting starts soon. Bookmark and vote when it goes live: ${shareUrl}`
+    : votingOpen
     ? `🏆 Vote for ${subject} in the ${categoryName} at Hope Awards Kenya 2026 — voting is OPEN! 1 vote = 10 KES. ${shareUrl}`
     : votingClosed
     ? `🏆 ${subject} was nominated for ${categoryName} at Hope Awards Kenya 2026. Awards date ${AWARDS_DATE_TIME}. ${shareUrl}`
@@ -143,7 +146,7 @@ export default function NomineeShare() {
 
             <p className="text-white text-base sm:text-lg leading-relaxed mb-2">
               Support <span className="text-primary font-bold">{data.name}</span> for the{" "}
-              <span className="text-secondary font-bold">{categoryName}</span> at Hope Awards Kenya 2026.
+              <span className="text-secondary font-bold">{categoryName}</span> at Hope Awards Kenya 2026{isVersionB ? ` — ${VERSION_B_EDITION}` : ""}.
             </p>
 
             <div
@@ -159,6 +162,8 @@ export default function NomineeShare() {
               <span className="text-xs sm:text-sm font-bold tracking-wider uppercase">
                 {votingOpen
                   ? "Voting is OPEN — vote now"
+                  : isVersionB
+                  ? "Voting starts soon"
                   : votingClosed
                   ? `Voting closed · Awards date ${AWARDS_DATE_TIME}`
                   : `Voting opens ${VOTING_OPEN_KEY_DATE}`}

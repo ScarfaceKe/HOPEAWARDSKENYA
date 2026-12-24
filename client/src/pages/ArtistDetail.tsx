@@ -7,6 +7,7 @@ import { ArrowLeft, Share2, Loader2, Lock, Trophy, ChevronLeft, Zap } from "luci
 import { useCategories } from "@/hooks/use-categories";
 import { useVotingStatus, AWARDS_DATE } from "@/hooks/use-voting-status";
 import { USSD_SHORTCODE, ussdNomineeCode } from "@shared/site";
+import { VERSION_B_EDITION } from "@shared/edition";
 
 export default function ArtistDetail() {
   const [, params] = useRoute("/artist/:id");
@@ -18,6 +19,7 @@ export default function ArtistDetail() {
   const [justVoted, setJustVoted] = useState<VoteConfirmation | null>(null);
   const { votingOpen, votingPre, votingClosed, isVersionB } = useVotingStatus();
   const { categoryName: nameOfCategory } = useCategories();
+  const editionName = isVersionB ? `Hope Awards Kenya 2026 — ${VERSION_B_EDITION}` : "Hope Awards Kenya 2026";
 
   if (isLoading) {
     return (
@@ -40,7 +42,7 @@ export default function ArtistDetail() {
           This link is from an earlier poster or message, and that nominee is no longer listed.
         </p>
         <p className="text-sm text-muted-foreground max-w-md mb-8">
-          The award is still open — find your favourite and vote.
+          {isVersionB ? "The award is still open — find your favourite artist." : "The award is still open — find your favourite and vote."}
         </p>
         <div className="flex flex-col sm:flex-row items-center gap-3">
           <Link href="/discover">
@@ -173,7 +175,7 @@ export default function ArtistDetail() {
 
               {justVoted && (
                 <a
-                  href={`https://wa.me/?text=${encodeURIComponent(`I just voted for ${artist.name} at Hope Awards Kenya 2026! 🎵 Cast your vote now: ${window.location.href} #HopeAwardsKenya`)}`}
+                  href={`https://wa.me/?text=${encodeURIComponent(`I just voted for ${artist.name} at ${editionName}! 🎵 Cast your vote now: ${window.location.href} #HopeAwardsKenya`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-testid="button-whatsapp-share"
