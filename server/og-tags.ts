@@ -26,7 +26,7 @@ const INFO_PAGES: Record<string, Record<SiteVersion, PageMeta>> = {
     },
     B: {
       title: `About Hope Awards Kenya 2026 — ${VERSION_B_EDITION}`,
-      description: `Who Hope Awards Kenya is, and how the ${VERSION_B_EDITION} works: ${CATEGORIES_B.length} fan-voted categories for Kenya's non-gospel music artists across genres, craft and performance. Nominations are open now; voting starts soon at 1 Vote = 10 KES via M-Pesa.`,
+      description: `Who Hope Awards Kenya is, and how the ${VERSION_B_EDITION} works: ${CATEGORIES_B.length} fan-voted categories for Kenyan music artists across genres, craft and performance. Nominations are open now; voting starts soon at 1 Vote = 10 KES via M-Pesa.`,
       imageAlt: `Hope Awards Kenya 2026 — ${VERSION_B_EDITION}`,
     },
   },
@@ -71,10 +71,10 @@ const HOME_META: Record<SiteVersion, PageMeta & { keywords: string; twitterDescr
   },
   B: {
     title: `Hope Awards Kenya 2026 — ${VERSION_B_EDITION} | Nominations Open, Voting Starts Soon`,
-    description: `The ${VERSION_B_EDITION} of Hope Awards Kenya is here — the music awards for Kenya's non-gospel artists. Nominations are open across ${CATEGORIES_B.length} categories. Voting starts soon: votes will be paid for through the same M-Pesa channels at KES 10 per vote.`,
+    description: `The ${VERSION_B_EDITION} of Hope Awards Kenya is here — the music awards for Kenya's music artists. Nominations are open across ${CATEGORIES_B.length} categories. Voting starts soon: votes will be paid for through the same M-Pesa channels at KES 10 per vote.`,
     keywords: `Hope Awards Kenya, Hope Awards Kenya 2026, Hope Awards Kenya ${VERSION_B_EDITION}, Kenyan music awards, vote Kenyan artist, Kenyan music awards 2026, nominations open, voting starts soon`,
     imageAlt: `Hope Awards Kenya 2026 — ${VERSION_B_EDITION}`,
-    twitterDescription: `The ${VERSION_B_EDITION} of Hope Awards Kenya — the music awards for Kenya's non-gospel artists. Nominations are open; voting starts soon. 1 Vote = 10 KES via M-Pesa.`,
+    twitterDescription: `The ${VERSION_B_EDITION} of Hope Awards Kenya — the music awards for Kenya's music artists. Nominations are open; voting starts soon. 1 Vote = 10 KES via M-Pesa.`,
   },
 };
 
@@ -208,7 +208,7 @@ export async function getOgOverrideForUrl(url: string, version: SiteVersion = "A
       if (version === "B") {
         return {
           title: `Nominate Now — Hope Awards Kenya 2026 (${VERSION_B_EDITION})`,
-          description: `The ${VERSION_B_EDITION} of Hope Awards Kenya is here — the music awards for Kenya's non-gospel artists. Put yourself (or a Kenyan artist you believe in) forward across ${CATEGORIES_B.length} categories. Free to enter. Nominations are open now; voting starts soon.`,
+          description: `The ${VERSION_B_EDITION} of Hope Awards Kenya is here — the music awards for Kenya's music artists. Put yourself (or a Kenyan artist you believe in) forward across ${CATEGORIES_B.length} categories. Free to enter. Nominations are open now; voting starts soon.`,
           image,
           imageType: imageMimeFromUrl(image),
           imageWidth: 1200,
