@@ -1,5 +1,13 @@
 # Backup keep-alive for the production instance.
 #
+# PAUSED (25 Dec 2026): the scheduled ping is off for now, at the owner's
+# request, so the Render instance is not kept awake and charged compute hours.
+# The job can still be started by hand from the Actions tab.
+#
+# To turn the schedule back on, add under `on:`:
+#   schedule:
+#     - cron: "*/5 * * * *"
+#
 # The site runs on a Render free instance, which sleeps after ~15 minutes with no
 # traffic. A sleeping instance takes ~50 seconds to wake, and a MegaPay payment
 # callback that arrives while it is asleep can time out — the fan is charged and
@@ -18,8 +26,7 @@
 name: Keep the site awake
 
 on:
-  schedule:
-    - cron: "*/5 * * * *"
+  # Schedule paused; see the note at the top of this file.
   # Run by hand from the Actions tab; also re-registers the schedule if GitHub
   # pauses it after 60 days of repository inactivity.
   workflow_dispatch:
