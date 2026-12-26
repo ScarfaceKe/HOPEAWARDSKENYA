@@ -5,6 +5,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Search, X, Sparkles, Loader2, Trophy, MapPin, Send, ArrowUpRight } from "lucide-react";
 import type { ArtistResponse } from "@shared/routes";
 import { DISCOVERY_TAGS } from "@shared/categoryContent";
+import { shortCategoryName } from "@shared/schema";
 import { ArtistCard } from "@/components/ArtistCard";
 import { EditionAClosed } from "@/components/EditionAClosed";
 import { useCategories } from "@/hooks/use-categories";
@@ -22,15 +23,6 @@ type DiscoverResponse = {
   newest: DiscoverArtist[];
   newThisWeekCount: number;
 };
-
-function shortCategoryName(name: string) {
-  return (
-    name
-      .replace(/\s+of the Year\s+2026\s*$/i, "")
-      .replace(/\s+2026\s*$/i, "")
-      .trim() || "Nominee"
-  );
-}
 
 async function fetchDiscover(params: URLSearchParams): Promise<DiscoverResponse> {
   const res = await fetch(`/api/discover?${params.toString()}`, { credentials: "include" });

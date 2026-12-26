@@ -138,6 +138,22 @@ export function versionBCategoryName(raw: string): string {
 }
 
 /**
+ * The compact category label shown on nominee cards and discovery rows.
+ * Drops the year, and drops "of the Year" when a more specific name remains
+ * ("Kamba Male Artist of the Year 2026" -> "Kamba Male Artist"). The flagship
+ * awards keep "of the Year", because "Artist", "Song" or "Album / EP" alone
+ * reads wrong on a card.
+ */
+export function shortCategoryName(name: string): string {
+  const trimmed = name.trim().replace(/\s+/g, " ");
+  const withoutYear = trimmed.replace(/\s+20\d{2}\s*$/i, "").trim();
+  const stem = withoutYear.replace(/\s+of\s+the\s+year$/i, "").trim();
+  if (!stem) return trimmed || "Nominee";
+  if (/^(artist|song|album\s*\/\s*ep)$/i.test(stem)) return withoutYear;
+  return stem;
+}
+
+/**
  * Maximum number of approved nominees published in a single category.
  * Lives in `shared` so the nomination API, the admin panel and the
  * client-facing legal pages all quote the same limit.

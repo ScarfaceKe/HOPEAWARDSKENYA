@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { Lock, ChevronLeft, Zap, Share2, Check } from "lucide-react";
 import type { ArtistResponse } from "@shared/routes";
+import { shortCategoryName } from "@shared/schema";
 import { VoteDialog, type VoteConfirmation } from "./VoteDialog";
 import { useVotingStatus } from "@/hooks/use-voting-status";
 import { useCategories } from "@/hooks/use-categories";
@@ -38,10 +39,7 @@ export function ArtistCard({ artist }: ArtistCardProps) {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const shortCategory = fullCategoryName
-    .replace(/\s+of the Year\s+2026\s*$/i, "")
-    .replace(/\s+2026\s*$/i, "")
-    .trim() || "Nominee";
+  const shortCategory = shortCategoryName(fullCategoryName);
 
   return (
     <>
