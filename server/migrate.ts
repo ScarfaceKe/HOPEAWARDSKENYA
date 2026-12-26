@@ -1,5 +1,5 @@
 import { pool } from "./db";
-import { CATEGORIES, CATEGORIES_B } from "@shared/schema";
+import { CATEGORIES, CATEGORIES_B, versionBCategoryName } from "@shared/schema";
 
 export async function runMigrations() {
   const client = await pool.connect();
@@ -232,6 +232,17 @@ export async function runMigrations() {
          WHERE id = $2 AND version = 'B' AND name = $3`,
         [category.name, category.id, oldName],
       );
+    }
+
+    // Every Version B category name must end with "of the Year 2026", including
+    // categories an admin added. Rewrite any row whose ending is wrong or
+    // missing (for example "Urban Song Of The Year").
+    const bRows = await client.query(`SELECT id, name FROM categories WHERE version = 'B'`);
+    for (const row of bRows.rows as { id: string; name: string }[]) {
+      const fixed = versionBCategoryName(row.name);
+      if (fixed !== row.name) {
+        await client.query(`UPDATE categories SET name = $1 WHERE id = $2`, [fixed, row.id]);
+      }
     }
 
     // The votes table once used a previous provider's name for our own order

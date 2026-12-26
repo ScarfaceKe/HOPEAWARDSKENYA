@@ -123,6 +123,21 @@ export const CATEGORIES_B = [
 ] as const;
 
 /**
+ * Every Version B category name ends with "of the Year 2026" (for example
+ * "Best Male Artist of the Year 2026"). Fix the ending an admin typed, or add
+ * it when it is missing. Already-correct names come back unchanged.
+ */
+export function versionBCategoryName(raw: string): string {
+  const base = raw
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/\s+of\s+the\s+year(?:\s+\d{4})?\s*$/i, "")
+    .trim();
+  if (!base) return raw.trim().replace(/\s+/g, " ");
+  return `${base} of the Year 2026`;
+}
+
+/**
  * Maximum number of approved nominees published in a single category.
  * Lives in `shared` so the nomination API, the admin panel and the
  * client-facing legal pages all quote the same limit.

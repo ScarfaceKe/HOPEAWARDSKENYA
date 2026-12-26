@@ -15,7 +15,7 @@ import {
 import { apiCache, imgCache, TTL_API, TTL_IMG } from "./cache";
 import { api } from "@shared/routes";
 import { HALL_OF_FAME_REVEAL, VOTING_OPEN_DATE } from "@shared/dates";
-import { insertRequestSchema, CATEGORIES, CATEGORIES_B, type ArtistResponse, type AwardCategoryOption, type PendingPayment, type NomineeNotification } from "@shared/schema";
+import { insertRequestSchema, CATEGORIES, CATEGORIES_B, versionBCategoryName, type ArtistResponse, type AwardCategoryOption, type PendingPayment, type NomineeNotification } from "@shared/schema";
 import type { SiteVersion } from "@shared/edition";
 import { getSiteVersion, setSiteVersion } from "./site-mode";
 import { DISCOVERY_TAGS, categoriesWithTag, type DiscoveryTagId } from "@shared/categoryContent";
@@ -912,7 +912,10 @@ export async function registerRoutes(
 
   app.post("/api/admin/categories", requireAdmin, async (req, res) => {
     const body = (req.body ?? {}) as { name?: unknown; group?: unknown };
-    const name = typeof body.name === "string" ? body.name.trim().replace(/\s+/g, " ") : "";
+    const edition = await getSiteVersion();
+    const rawName = typeof body.name === "string" ? body.name.trim().replace(/\s+/g, " ") : "";
+    // Version B names always end with "of the Year 2026".
+    const name = edition === "B" ? versionBCategoryName(rawName) : rawName;
     const group =
       typeof body.group === "string" && body.group.trim() ? body.group.trim().replace(/\s+/g, " ") : "";
 
@@ -937,7 +940,6 @@ export async function registerRoutes(
       });
     }
 
-    const edition = await getSiteVersion();
     const activeCats = await loadCategories(edition).catch(() => [] as AwardCategoryOption[]);
     const duplicateName = activeCats.find((c) => c.name.trim().toLowerCase() === name.toLowerCase());
     if (duplicateName) {
