@@ -90,42 +90,43 @@ export const CATEGORIES = [
  * across both versions because artists and nominations store the category id.
  */
 export const CATEGORIES_B = [
-  { id: "artist-of-the-year", name: "Artist of the Year 2026", group: "Main Awards" },
-  { id: "song-of-the-year", name: "Song of the Year 2026", group: "Main Awards" },
-  { id: "album-ep-of-the-year", name: "Album / EP of the Year 2026", group: "Main Awards" },
-  { id: "best-male-artist", name: "Best Male Artist of the Year 2026", group: "Main Awards" },
-  { id: "best-female-artist", name: "Best Female Artist of the Year 2026", group: "Main Awards" },
-  { id: "best-new-artist", name: "Best New Artist of the Year 2026", group: "Main Awards" },
-  { id: "best-collaboration", name: "Best Collaboration of the Year 2026", group: "Main Awards" },
-  { id: "best-live-performer", name: "Best Live Performer of the Year 2026", group: "Main Awards" },
-  { id: "most-viral-song", name: "Most Viral Song of the Year 2026", group: "Main Awards" },
-  { id: "best-fan-base", name: "Best Fan Base of the Year 2026", group: "Main Awards" },
-  { id: "best-hip-hop-artist", name: "Best Hip Hop Artist of the Year 2026", group: "Genre Awards" },
-  { id: "best-afrobeat-artist", name: "Best Afrobeat Artist of the Year 2026", group: "Genre Awards" },
-  { id: "best-rnb-soul-artist", name: "Best R&B / Soul Artist of the Year 2026", group: "Genre Awards" },
-  { id: "best-gengetone-arbantone-artist", name: "Best Gengetone / Arbantone Artist of the Year 2026", group: "Genre Awards" },
-  { id: "best-ohangla-artist", name: "Best Ohangla Artist of the Year 2026", group: "Genre Awards" },
-  { id: "best-ohangla-song", name: "Best Ohangla Song of the Year 2026", group: "Genre Awards" },
-  { id: "best-upcoming-teen-artist", name: "Best Upcoming / Teen Artist of the Year 2026", group: "Genre Awards" },
-  { id: "best-music-video", name: "Best Music Video of the Year 2026", group: "Craft & Production" },
-  { id: "best-producer", name: "Best Producer of the Year 2026", group: "Craft & Production" },
-  { id: "best-songwriter", name: "Best Songwriter of the Year 2026", group: "Craft & Production" },
-  { id: "best-dj", name: "Best DJ of the Year 2026", group: "Craft & Production" },
+  { id: "artist-of-the-year", name: "Artist of the Year", group: "Main Awards" },
+  { id: "song-of-the-year", name: "Song of the Year", group: "Main Awards" },
+  { id: "album-ep-of-the-year", name: "Album / EP of the Year", group: "Main Awards" },
+  { id: "best-male-artist", name: "Best Male Artist of the Year", group: "Main Awards" },
+  { id: "best-female-artist", name: "Best Female Artist of the Year", group: "Main Awards" },
+  { id: "best-new-artist", name: "Best New Artist of the Year", group: "Main Awards" },
+  { id: "best-collaboration", name: "Best Collaboration of the Year", group: "Main Awards" },
+  { id: "best-live-performer", name: "Best Live Performer of the Year", group: "Main Awards" },
+  { id: "most-viral-song", name: "Most Viral Song of the Year", group: "Main Awards" },
+  { id: "best-fan-base", name: "Best Fan Base of the Year", group: "Main Awards" },
+  { id: "best-hip-hop-artist", name: "Best Hip Hop Artist of the Year", group: "Genre Awards" },
+  { id: "best-afrobeat-artist", name: "Best Afrobeat Artist of the Year", group: "Genre Awards" },
+  { id: "best-rnb-soul-artist", name: "Best R&B / Soul Artist of the Year", group: "Genre Awards" },
+  { id: "best-gengetone-arbantone-artist", name: "Best Gengetone / Arbantone Artist of the Year", group: "Genre Awards" },
+  { id: "best-ohangla-artist", name: "Best Ohangla Artist of the Year", group: "Genre Awards" },
+  { id: "best-ohangla-song", name: "Best Ohangla Song of the Year", group: "Genre Awards" },
+  { id: "best-upcoming-teen-artist", name: "Best Upcoming / Teen Artist of the Year", group: "Genre Awards" },
+  { id: "best-music-video", name: "Best Music Video of the Year", group: "Craft & Production" },
+  { id: "best-producer", name: "Best Producer of the Year", group: "Craft & Production" },
+  { id: "best-songwriter", name: "Best Songwriter of the Year", group: "Craft & Production" },
+  { id: "best-dj", name: "Best DJ of the Year", group: "Craft & Production" },
   // "best-guitarist" already belongs to Version A's live category, so this
   // one carries a -b suffix to keep every category id unique.
-  { id: "best-guitarist-b", name: "Best Guitarist of the Year 2026", group: "Instrumentalists" },
-  { id: "best-lead-guitarist", name: "Best Lead Guitarist of the Year 2026", group: "Instrumentalists" },
-  { id: "best-bass-guitarist", name: "Best Bass Guitarist of the Year 2026", group: "Instrumentalists" },
-  { id: "best-acoustic-guitarist", name: "Best Acoustic Guitarist of the Year 2026", group: "Instrumentalists" },
-  { id: "best-group-band", name: "Best Group / Band of the Year 2026", group: "Performance & Groups" },
-  { id: "best-dance-choreography", name: "Best Dance / Choreography of the Year 2026", group: "Performance & Groups" },
-  { id: "lifetime-achievement-award", name: "Lifetime Achievement Award of the Year 2026", group: "Special Recognition" },
+  { id: "best-guitarist-b", name: "Best Guitarist of the Year", group: "Instrumentalists" },
+  { id: "best-lead-guitarist", name: "Best Lead Guitarist of the Year", group: "Instrumentalists" },
+  { id: "best-bass-guitarist", name: "Best Bass Guitarist of the Year", group: "Instrumentalists" },
+  { id: "best-acoustic-guitarist", name: "Best Acoustic Guitarist of the Year", group: "Instrumentalists" },
+  { id: "best-group-band", name: "Best Group / Band of the Year", group: "Performance & Groups" },
+  { id: "best-dance-choreography", name: "Best Dance / Choreography of the Year", group: "Performance & Groups" },
+  { id: "lifetime-achievement-award", name: "Lifetime Achievement Award of the Year", group: "Special Recognition" },
 ] as const;
 
 /**
- * Every Version B category name ends with "of the Year 2026" (for example
- * "Best Male Artist of the Year 2026"). Fix the ending an admin typed, or add
- * it when it is missing. Already-correct names come back unchanged.
+ * Every Version B category name ends with "of the Year" (for example
+ * "Best Male Artist of the Year"). Fix the ending an admin typed, drop any
+ * trailing year, or add the ending when it is missing. Already-correct names
+ * come back unchanged.
  */
 export function versionBCategoryName(raw: string): string {
   const base = raw
@@ -134,7 +135,7 @@ export function versionBCategoryName(raw: string): string {
     .replace(/\s+of\s+the\s+year(?:\s+\d{4})?\s*$/i, "")
     .trim();
   if (!base) return raw.trim().replace(/\s+/g, " ");
-  return `${base} of the Year 2026`;
+  return `${base} of the Year`;
 }
 
 /**

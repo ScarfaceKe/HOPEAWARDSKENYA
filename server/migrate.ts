@@ -234,9 +234,9 @@ export async function runMigrations() {
       );
     }
 
-    // Every Version B category name must end with "of the Year 2026", including
-    // categories an admin added. Rewrite any row whose ending is wrong or
-    // missing (for example "Urban Song Of The Year").
+    // Every Version B category name must end with "of the Year", including
+    // categories an admin added. Rewrite any row whose ending is wrong, has a
+    // trailing year, or is missing (for example "Urban Song Of The Year").
     const bRows = await client.query(`SELECT id, name FROM categories WHERE version = 'B'`);
     for (const row of bRows.rows as { id: string; name: string }[]) {
       const fixed = versionBCategoryName(row.name);
