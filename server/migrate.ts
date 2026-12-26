@@ -191,6 +191,49 @@ export async function runMigrations() {
       );
     }
 
+    // Version B categories were first seeded without the "of the Year 2026"
+    // ending. Rename a seeded row only while it still carries the old seeded
+    // name, so an admin rename is never overwritten.
+    const LEGACY_B_NAMES: Record<string, string> = {
+      "artist-of-the-year": "Artist Of The Year",
+      "song-of-the-year": "Song Of The Year",
+      "album-ep-of-the-year": "Album / EP Of The Year",
+      "best-male-artist": "Best Male Artist",
+      "best-female-artist": "Best Female Artist",
+      "best-new-artist": "Best New Artist",
+      "best-collaboration": "Best Collaboration",
+      "best-live-performer": "Best Live Performer",
+      "most-viral-song": "Most Viral Song",
+      "best-fan-base": "Best Fan Base",
+      "best-hip-hop-artist": "Best Hip Hop Artist",
+      "best-afrobeat-artist": "Best Afrobeat Artist",
+      "best-rnb-soul-artist": "Best R&B / Soul Artist",
+      "best-gengetone-arbantone-artist": "Best Gengetone / Arbantone Artist",
+      "best-ohangla-artist": "Best Ohangla Artist",
+      "best-ohangla-song": "Best Ohangla Song",
+      "best-upcoming-teen-artist": "Best Upcoming / Teen Artist",
+      "best-music-video": "Best Music Video",
+      "best-producer": "Best Producer",
+      "best-songwriter": "Best Songwriter",
+      "best-dj": "Best DJ",
+      "best-guitarist-b": "Best Guitarist",
+      "best-lead-guitarist": "Best Lead Guitarist",
+      "best-bass-guitarist": "Best Bass Guitarist",
+      "best-acoustic-guitarist": "Best Acoustic Guitarist",
+      "best-group-band": "Best Group / Band",
+      "best-dance-choreography": "Best Dance / Choreography",
+      "lifetime-achievement-award": "Lifetime Achievement Award",
+    };
+    for (const category of CATEGORIES_B) {
+      const oldName = LEGACY_B_NAMES[category.id];
+      if (!oldName) continue;
+      await client.query(
+        `UPDATE categories SET name = $1
+         WHERE id = $2 AND version = 'B' AND name = $3`,
+        [category.name, category.id, oldName],
+      );
+    }
+
     // The votes table once used a previous provider's name for our own order
     // reference. Rename the column in place so live rows keep their history.
     await client.query(`
